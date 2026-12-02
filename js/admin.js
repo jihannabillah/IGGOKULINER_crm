@@ -64,7 +64,7 @@ async function renderMemberTable() {
     const { data, error } = await window.supabaseClient
         .from("members")
         .select("id, nama, no_hp, alamat, instagram, email, total_cap, created_at")
-        .order("created_at", { ascending: false });
+        .order("id", { ascending: true });
 
     if (error) {
         console.error("Supabase members error:", error);
@@ -236,7 +236,7 @@ async function renderKasirList() {
         .from("profiles")
         .select("id, nama, email, role")
         .eq("role", "kasir")
-        .order("created_at", { ascending: false });
+        .order("id", { ascending: true });
 
     if (error || !kasirs || kasirs.length === 0) {
         container.innerHTML = `<p class="text-stone-400 py-3">Belum ada akun kasir terdaftar.</p>`;
