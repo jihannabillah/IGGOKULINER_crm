@@ -241,25 +241,65 @@ async function submitMemberForm(event) {
         membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
     } catch (e) { membersDb = []; }
 
-    // Cegah duplikasi pendaftaran berdasarkan No. HP atau Email
-    const duplicate = membersDb.find(m =>
-        (m.hp && m.hp.trim() === hp) ||
-        (m.email && m.email.trim().toLowerCase() === email.toLowerCase())
-    );
-    if (duplicate) {
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = `<span>✨</span> Buat Kartu Member VIP Sekarang (Otomatis)`;
+    let nextNum = membersDb.reduce((max, m) => {
+        const match = String(m.idMember || "").match(/IGK-(\d+)/i);
+        return match ? Math.max(max, parseInt(match[1], 10)) : max;
+    }, 0) + 1;
+
+    // Jika Supabase aktif, cek duplikasi & nomor urut terakhir langsung dari database
+    if (window.supabaseClient) {
+        try {
+            const { data: existingRows, error: fetchErr } = await window.supabaseClient
+                .from("members")
+                .select("id, no_hp, email");
+
+            if (!fetchErr && Array.isArray(existingRows)) {
+                const dupRemote = existingRows.find(m =>
+                    (m.no_hp && m.no_hp.trim() === hp) ||
+                    (m.email && m.email.trim().toLowerCase() === email.toLowerCase())
+                );
+                if (dupRemote) {
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = `<span>✨</span> Buat Kartu Member VIP Sekarang (Otomatis)`;
+                    }
+                    if (typeof showToast === "function") {
+                        showToast(`No. HP atau Email sudah terdaftar dengan ID ${dupRemote.id}.`, "error");
+                    } else {
+                        alert(`No. HP atau Email sudah terdaftar dengan ID ${dupRemote.id}.`);
+                    }
+                    return false;
+                }
+
+                const maxRemote = existingRows.reduce((max, m) => {
+                    const match = String(m.id || "").match(/IGK-(\d+)/i);
+                    return match ? Math.max(max, parseInt(match[1], 10)) : max;
+                }, 0);
+                nextNum = Math.max(nextNum, maxRemote + 1);
+            }
+        } catch (err) {
+            console.warn("Gagal mengecek data member di Supabase:", err);
         }
-        if (typeof showToast === "function") {
-            showToast(`No. HP atau Email sudah terdaftar dengan ID ${duplicate.idMember}.`, "error");
-        } else {
-            alert(`No. HP atau Email sudah terdaftar dengan ID ${duplicate.idMember}.`);
+    } else {
+        // Cegah duplikasi pendaftaran berdasarkan No. HP atau Email (mode lokal)
+        const duplicate = membersDb.find(m =>
+            (m.hp && m.hp.trim() === hp) ||
+            (m.email && m.email.trim().toLowerCase() === email.toLowerCase())
+        );
+        if (duplicate) {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = `<span>✨</span> Buat Kartu Member VIP Sekarang (Otomatis)`;
+            }
+            if (typeof showToast === "function") {
+                showToast(`No. HP atau Email sudah terdaftar dengan ID ${duplicate.idMember}.`, "error");
+            } else {
+                alert(`No. HP atau Email sudah terdaftar dengan ID ${duplicate.idMember}.`);
+            }
+            return false;
         }
-        return false;
     }
 
-    const nextNum = membersDb.length + 1;
     const newIdMember = "IGK-" + String(nextNum).padStart(3, "0");
 
     const newMember = {
@@ -273,14 +313,11 @@ async function submitMemberForm(event) {
         totalCap: 0
     };
 
-    membersDb.push(newMember);
-    localStorage.setItem("iggo_members_db", JSON.stringify(membersDb));
-
     // Simpan ke Supabase jika sudah dikonfigurasi
     if (window.supabaseClient) {
         try {
             const session = typeof getSession === "function" ? getSession() : null;
-            await window.supabaseClient.from("members").insert([{
+            const { error: insertErr } = await window.supabaseClient.from("members").insert([{
                 id: newIdMember,
                 user_id: session ? session.id : null,
                 nama,
@@ -290,10 +327,25 @@ async function submitMemberForm(event) {
                 email: email || "-",
                 total_cap: 0
             }]);
+            if (insertErr) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = `<span>✨</span> Buat Kartu Member VIP Sekarang (Otomatis)`;
+                }
+                if (typeof showToast === "function") {
+                    showToast("Gagal menyimpan member ke database: " + insertErr.message, "error");
+                } else {
+                    alert("Gagal menyimpan member ke database: " + insertErr.message);
+                }
+                return false;
+            }
         } catch (err) {
             console.warn("Supabase insert member fallback ke lokal:", err);
         }
     }
+
+    membersDb.push(newMember);
+    localStorage.setItem("iggo_members_db", JSON.stringify(membersDb));
 
     // Reset Form
     const regForm = document.getElementById("formPendaftaran");
