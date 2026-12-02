@@ -1,2 +1,0 @@
-# No external dependencies needed — uses Python stdlib only
-# Python 3.11+ recommended

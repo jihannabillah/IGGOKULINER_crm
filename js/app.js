@@ -23,7 +23,7 @@ const CONFIG = {
     GOOGLE_FORM_VIEW_URL: "https://docs.google.com/forms/d/e/1FAIpQLSckXFMlNVy-K0sozoJkI-Chx5uKuJaAT0sIZFyDg96AlTF8dA/viewform",
     FORM_RESPONSE_URL: "https://docs.google.com/forms/d/e/1FAIpQLSckXFMlNVy-K0sozoJkI-Chx5uKuJaAT0sIZFyDg96AlTF8dA/formResponse",
     STORAGE_KEY: "iggo_crm_active_member",
-    SERVER_IP: "192.168.0.102"
+    SERVER_IP: "10.229.253.125"
 };
 
 // Application State
@@ -36,13 +36,13 @@ function getServerOrigin() {
     if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1" && window.location.hostname !== "[::]") {
         return window.location.origin;
     }
-    const savedIp = localStorage.getItem("iggo_server_ip") || CONFIG.SERVER_IP || "192.168.0.102";
+    const savedIp = localStorage.getItem("iggo_server_ip") || CONFIG.SERVER_IP || "10.229.253.125";
     return `http://${savedIp}:3000`;
 }
 
 function changeServerIp() {
-    const current = localStorage.getItem("iggo_server_ip") || CONFIG.SERVER_IP || "192.168.0.102";
-    const newIp = prompt("Masukkan Alamat IP Wi-Fi Komputer Anda (contoh: 192.168.0.102):", current);
+    const current = localStorage.getItem("iggo_server_ip") || CONFIG.SERVER_IP || "10.229.253.125";
+    const newIp = prompt("Masukkan Alamat IP Wi-Fi Komputer Anda (contoh: 10.229.253.125):", current);
     if (newIp && newIp.trim()) {
         localStorage.setItem("iggo_server_ip", newIp.trim());
         updateDisplayServerIp();
@@ -54,28 +54,13 @@ function changeServerIp() {
 function updateDisplayServerIp() {
     const el = document.getElementById("displayServerIp");
     if (el) {
-        const savedIp = localStorage.getItem("iggo_server_ip") || CONFIG.SERVER_IP || "192.168.0.102";
+        const savedIp = localStorage.getItem("iggo_server_ip") || CONFIG.SERVER_IP || "10.229.253.125";
         el.textContent = `${savedIp}:3000`;
     }
 }
 
 async function autoDetectServerIp() {
-    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
-        try {
-            const res = await fetch("/api/ip");
-            if (res.ok) {
-                const data = await res.json();
-                if (data.primary_ip && data.primary_ip !== "127.0.0.1") {
-                    CONFIG.SERVER_IP = data.primary_ip;
-                    if (!localStorage.getItem("iggo_server_ip")) {
-                        localStorage.setItem("iggo_server_ip", data.primary_ip);
-                    }
-                    updateDisplayServerIp();
-                    if (currentMemberData) renderCard(currentMemberData);
-                }
-            }
-        } catch (e) {}
-    }
+    updateDisplayServerIp();
 }
 
 function copyPassLink() {
@@ -117,7 +102,7 @@ function initApp() {
     if (tglInput) tglInput.value = today;
 
     // Robust URL Query & Hash Parsing
-    // Mendukung ?id=JNH-016 ATAU #portalCek?id=JNH-016 ATAU ?id=JNH-016#portalCek
+    // Mendukung ?id=IGK-001 ATAU #portalCek?id=IGK-001 ATAU ?id=IGK-001#portalCek
     let queryId = "";
     const searchParams = new URLSearchParams(window.location.search);
     queryId = searchParams.get("id") || searchParams.get("wa") || searchParams.get("email");
@@ -250,28 +235,62 @@ async function submitMemberForm(event) {
         return false;
     }
 
-    // Siapkan URLSearchParams untuk submission resmi Google Form
-    const params = new URLSearchParams();
-    params.append("entry.888845442", nama);
-    params.append("entry.766062255", alamat);
-    params.append("entry.1122809671", hp);
-    params.append("entry.483052779", ig || "-");
-    params.append("entry.1889733905", email);
-    params.append("entry.143165978", tgl);
-
-    const formUrl = "https://docs.google.com/forms/d/e/1FAIpQLSckXFMlNVy-K0sozoJkI-Chx5uKuJaAT0sIZFyDg96AlTF8dA/formResponse";
-
+    // Generate ID Member VIP berurutan: IGK-001, IGK-002, ...
+    let membersDb = [];
     try {
-        await fetch(formUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: {
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: params.toString()
-        });
-    } catch (e) {
-        console.warn("Direct fetch notification:", e);
+        membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+    } catch (e) { membersDb = []; }
+
+    // Cegah duplikasi pendaftaran berdasarkan No. HP atau Email
+    const duplicate = membersDb.find(m =>
+        (m.hp && m.hp.trim() === hp) ||
+        (m.email && m.email.trim().toLowerCase() === email.toLowerCase())
+    );
+    if (duplicate) {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = `<span>✨</span> Buat Kartu Member VIP Sekarang (Otomatis)`;
+        }
+        if (typeof showToast === "function") {
+            showToast(`No. HP atau Email sudah terdaftar dengan ID ${duplicate.idMember}.`, "error");
+        } else {
+            alert(`No. HP atau Email sudah terdaftar dengan ID ${duplicate.idMember}.`);
+        }
+        return false;
+    }
+
+    const nextNum = membersDb.length + 1;
+    const newIdMember = "IGK-" + String(nextNum).padStart(3, "0");
+
+    const newMember = {
+        idMember: newIdMember,
+        nama,
+        alamat,
+        hp,
+        ig: ig || "-",
+        email,
+        tanggal: tgl,
+        totalCap: 0
+    };
+
+    membersDb.push(newMember);
+    localStorage.setItem("iggo_members_db", JSON.stringify(membersDb));
+
+    // Simpan ke Supabase jika sudah dikonfigurasi
+    if (window.supabaseClient) {
+        try {
+            const session = typeof getSession === "function" ? getSession() : null;
+            await window.supabaseClient.from("members").insert([{
+                id: newIdMember,
+                user_id: session ? session.id : null,
+                nama,
+                no_hp: hp,
+                alamat,
+                total_cap: 0
+            }]);
+        } catch (err) {
+            console.warn("Supabase insert member fallback ke lokal:", err);
+        }
     }
 
     // Reset Form
@@ -285,25 +304,22 @@ async function submitMemberForm(event) {
         btn.innerHTML = `<span>✨</span> Buat Kartu Member VIP Sekarang (Otomatis)`;
     }
 
-    alert(`🎉 Pendaftaran ${nama} berhasil dikirim ke Google Sheets!\nSistem sedang menyiapkan Kartu Member VIP resmi Anda...`);
+    // Langsung terbitkan & tampilkan Kartu Member VIP IGK-xxx
+    currentMemberData = newMember;
+    simulatedStampCount = null;
+    saveToLocalStorage(newMember);
+    renderCard(newMember);
 
-    // Isi kolom pencarian kartu dengan No. HP pendaftar
+    const content = document.getElementById("portalContent");
+    if (content) content.classList.remove("hidden");
+
     const queryInput = document.getElementById("queryInput");
-    if (queryInput) queryInput.value = hp || email;
+    if (queryInput) queryInput.value = newIdMember;
 
-    // Scroll ke bagian kartu member
+    alert(`🎉 Selamat ${nama}! Anda resmi menjadi VIP Member IGGO Kuliner dengan ID: ${newIdMember}`);
+
     const portalCek = document.getElementById("portalCek");
     if (portalCek) portalCek.scrollIntoView({ behavior: "smooth" });
-
-    // Tunggu jeda agar formula Google Sheets membuat ID resmi (JNH-xxx)
-    setTimeout(async () => {
-        const ok = await searchMember(true);
-        if (!ok) {
-            setTimeout(async () => {
-                await searchMember(false);
-            }, 2500);
-        }
-    }, 2000);
 
     return false;
 }
@@ -334,6 +350,65 @@ async function searchMember(silent = false) {
     const content = document.getElementById("portalContent");
     if (loading) loading.classList.remove("hidden");
     if (content) content.classList.add("hidden");
+
+    // 1. Cari di Supabase jika sudah dikonfigurasi
+    let foundLocal = null;
+    if (window.supabaseClient) {
+        try {
+            const { data } = await window.supabaseClient
+                .from("members")
+                .select("*")
+                .or(`id.ilike.${query},no_hp.ilike.%${query}%`)
+                .limit(1)
+                .maybeSingle();
+            if (data) {
+                foundLocal = {
+                    idMember: data.id,
+                    nama: data.nama,
+                    alamat: data.alamat || "-",
+                    hp: data.no_hp || "-",
+                    ig: "-",
+                    email: "-",
+                    tanggal: (data.created_at || "").split("T")[0] || "-",
+                    totalCap: data.total_cap || 0
+                };
+            }
+        } catch (err) {}
+    }
+
+    // 2. Cari di LocalStorage (iggo_members_db)
+    if (!foundLocal) {
+        try {
+            const membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+            foundLocal = membersDb.find(m =>
+                (m.idMember || "").toLowerCase() === query ||
+                (m.hp || "").toLowerCase() === query ||
+                (m.email || "").toLowerCase() === query
+            ) || null;
+        } catch (e) {
+            foundLocal = null;
+        }
+    }
+
+    if (loading) loading.classList.add("hidden");
+
+    if (foundLocal) {
+        currentMemberData = foundLocal;
+        simulatedStampCount = null;
+        saveToLocalStorage(foundLocal);
+        try {
+            renderCard(foundLocal);
+            if (content) content.classList.remove("hidden");
+        } catch (renderErr) {
+            console.error("Kesalahan saat merender kartu:", renderErr);
+        }
+        return true;
+    } else {
+        if (!silent) {
+            alert("Data Member tidak ditemukan.\nPastikan ID Member (misal: IGK-001), No. HP, atau Email Anda sudah terdaftar.");
+        }
+        return false;
+    }
 
     let rows = [];
     let colMap = {
@@ -442,7 +517,7 @@ async function searchMember(silent = false) {
         return true;
     } else {
         if (!silent) {
-            alert("Data Member tidak ditemukan.\nPastikan ID Member (misal: JNH-016), No. HP, atau Email Anda sudah terdaftar di Google Form.");
+            alert("Data Member tidak ditemukan.\nPastikan ID Member (misal: IGK-001), No. HP, atau Email Anda sudah terdaftar di Google Form.");
         }
         return false;
     }
@@ -478,7 +553,37 @@ function renderCard(m) {
 
     // margin=8 & ecc=M memberikan zona putih (quiet zone) dan koreksi kesalahan agar instan terbaca kamera HP
     const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&margin=8&ecc=M&data=${encodeURIComponent(targetUrl)}`;
-    setElSrc("printCardQr", qrApiUrl);
+    
+    // Gunakan QRCode.js client-side generator jika tersedia (agar 100% offline & bebas CORS html2canvas)
+    if (typeof QRCode !== "undefined") {
+        try {
+            const tempDiv = document.createElement("div");
+            new QRCode(tempDiv, {
+                text: targetUrl,
+                width: 250,
+                height: 250,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.M
+            });
+            setTimeout(() => {
+                const qrCanvas = tempDiv.querySelector("canvas");
+                const qrImg = tempDiv.querySelector("img");
+                if (qrCanvas) {
+                    setElSrc("printCardQr", qrCanvas.toDataURL("image/png"));
+                } else if (qrImg && qrImg.src) {
+                    setElSrc("printCardQr", qrImg.src);
+                } else {
+                    setElSrc("printCardQr", qrApiUrl);
+                }
+            }, 50);
+        } catch (e) {
+            console.warn("Client QRCode fallback to API:", e);
+            setElSrc("printCardQr", qrApiUrl);
+        }
+    } else {
+        setElSrc("printCardQr", qrApiUrl);
+    }
 
     // Update link preview & test button
     const testLink = document.getElementById("btnTestPassUrl");
@@ -593,11 +698,24 @@ async function downloadCardFront() {
         btn.disabled = true;
     }
 
+    // Pastikan gambar background menggunakan Base64 lokal jika tersedia agar html2canvas tidak terhambat CORS/resolusi async
+    const bgImg = document.getElementById("memberCardFrontBg");
+    const originalBgSrc = bgImg ? bgImg.src : "";
+    if (bgImg && window.CARD_BG_BASE64) {
+        bgImg.src = window.CARD_BG_BASE64;
+    }
+
     try {
+        // Tunggu font selesai dimuat agar ukuran text stabil saat di-render html2canvas
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
         const cardEl = document.getElementById("memberCardFront");
         const canvas = await html2canvas(cardEl, {
             scale: 3,
             useCORS: true,
+            allowTaint: true,
             backgroundColor: null
         });
 
@@ -612,6 +730,9 @@ async function downloadCardFront() {
         console.error(err);
         alert("Gagal mengunduh kartu. Anda juga dapat menggunakan tombol Cetak Kartu.");
     } finally {
+        if (bgImg && originalBgSrc) {
+            bgImg.src = originalBgSrc;
+        }
         if (btn) {
             btn.innerHTML = originalText;
             btn.disabled = false;
@@ -629,10 +750,15 @@ async function downloadCardBack() {
     }
 
     try {
+        if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+        }
+
         const cardEl = document.getElementById("memberCardBack");
         const canvas = await html2canvas(cardEl, {
             scale: 3,
             useCORS: true,
+            allowTaint: true,
             backgroundColor: null
         });
 

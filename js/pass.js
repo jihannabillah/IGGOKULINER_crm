@@ -38,31 +38,43 @@ async function loadMemberPass() {
         renderPassData(cached);
     }
 
-    // 2. Fetch live data dari database Google Sheets
+    // 2. Cari data terbaru dari iggo_members_db (LocalStorage) atau Supabase
+    let liveMember = null;
     try {
-        const liveMember = await fetchMemberFromSheets(memberId);
-        if (liveMember) {
-            // Sinkronisasi Real-Time dengan Server Kasir API
-            try {
-                const apiRes = await fetch(`/api/stamps?id=${encodeURIComponent(memberId)}&_t=${Date.now()}`);
-                const apiData = await apiRes.json();
-                if (apiData && apiData.cap !== null && apiData.cap !== undefined) {
-                    liveMember.totalCap = Number(apiData.cap);
-                }
-            } catch (apiErr) {
-                console.log("Kasir sync API offline, using sheets value:", apiErr);
-            }
+        const membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+        liveMember = membersDb.find(m =>
+            (m.idMember || "").toLowerCase() === memberId.toLowerCase() ||
+            (m.hp || "").toLowerCase() === memberId.toLowerCase() ||
+            (m.email || "").toLowerCase() === memberId.toLowerCase()
+        ) || null;
+    } catch (e) {
+        liveMember = null;
+    }
 
-            saveCachedMember(memberId, liveMember);
-            renderPassData(liveMember);
-        } else if (!cached) {
-            showError();
-        }
-    } catch (err) {
-        console.warn("Gagal fetch live sheets, menggunakan cache lokal:", err);
-        if (!cached) {
-            showError();
-        }
+    if (liveMember) {
+        saveCachedMember(memberId, liveMember);
+        renderPassData(liveMember);
+    } else if (!cached) {
+        showError();
+    }
+
+    // 3. Supabase Realtime Listener (Update otomatis tanpa refresh saat Kasir menambah cap)
+    if (window.supabaseClient) {
+        window.supabaseClient
+            .channel("pass-realtime-" + memberId)
+            .on("postgres_changes", { event: "UPDATE", schema: "public", table: "members" }, (payload) => {
+                if (payload.new && (payload.new.id || "").toLowerCase() === memberId.toLowerCase()) {
+                    const updated = {
+                        ...liveMember,
+                        idMember: payload.new.id,
+                        nama: payload.new.nama,
+                        totalCap: payload.new.total_cap || 0
+                    };
+                    saveCachedMember(memberId, updated);
+                    renderPassData(updated);
+                }
+            })
+            .subscribe();
     }
 }
 

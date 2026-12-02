@@ -1,0 +1,21 @@
+{
+  "name": "IGGO Kuliner — VIP Member & CRM",
+  "short_name": "IGGO Kuliner",
+  "description": "Portal Member VIP, Kartu Stempel Digital & Kasir IGGO Kuliner (Since 2005).",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#6B1414",
+  "icons": [
+    {
+      "src": "assets/logo-iggo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "assets/logo-iggo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

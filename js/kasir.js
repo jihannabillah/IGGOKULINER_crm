@@ -19,35 +19,19 @@ let transactionHistory = [];
 window.addEventListener("DOMContentLoaded", () => {
     checkPinAuth();
     startClock();
-    updateAppsScriptStatus();
+    loadTotalMembers();
 });
 
-function configureAppsScript() {
-    const current = localStorage.getItem("iggo_apps_script_url") || "";
-    const url = prompt("Masukkan URL Web App Google Apps Script Anda:\n(Contoh: https://script.google.com/macros/s/.../exec)", current);
-    if (url !== null) {
-        if (url.trim()) {
-            localStorage.setItem("iggo_apps_script_url", url.trim());
-            alert("✅ Google Apps Script Berhasil Dihubungkan!\n\nSetiap kali stempel ditambah di Kasir, kolom TOTAL CAP di Google Sheets akan otomatis terisi secara live.");
-        } else {
-            localStorage.removeItem("iggo_apps_script_url");
-            alert("Pengaturan Google Apps Script dihapus.");
-        }
-        updateAppsScriptStatus();
-    }
-}
-
-function updateAppsScriptStatus() {
-    const el = document.getElementById("appsScriptStatusBadge");
-    const url = localStorage.getItem("iggo_apps_script_url");
-    if (el) {
-        if (url) {
-            el.innerHTML = "🟢 <span class='text-emerald-300 font-bold'>Sheets Sync: AKTIF</span>";
-            el.title = "Tersambung ke Google Apps Script: " + url;
-        } else {
-            el.innerHTML = "⚪ <span class='text-stone-300'>Hubungkan Sheets</span>";
-            el.title = "Klik untuk memasukkan URL Web App Google Apps Script";
-        }
+async function loadTotalMembers() {
+    const el = document.getElementById("kasirTotalMemberCount");
+    if (!el) return;
+    try {
+        const raw = localStorage.getItem("iggo_users_db");
+        const users = raw ? JSON.parse(raw) : [];
+        const count = users.filter(u => (u.role || "").toLowerCase() === "pelanggan").length;
+        el.textContent = count + " Member";
+    } catch (e) {
+        el.textContent = "0 Member";
     }
 }
 
@@ -109,6 +93,55 @@ async function kasirSearchMember() {
     const result = document.getElementById("kasirResultPanel");
     if (loading) loading.classList.remove("hidden");
     if (result) result.classList.add("hidden");
+
+    let found = null;
+
+    // 1. Cari di Supabase jika sudah dikonfigurasi
+    if (window.supabaseClient) {
+        try {
+            const { data } = await window.supabaseClient
+                .from("members")
+                .select("*")
+                .or(`id.ilike.${query},no_hp.ilike.%${query}%`)
+                .limit(1)
+                .maybeSingle();
+            if (data) {
+                found = {
+                    idMember: data.id,
+                    nama: data.nama,
+                    hp: data.no_hp || "-",
+                    tanggal: (data.created_at || "").split("T")[0] || "-",
+                    totalCap: data.total_cap || 0
+                };
+            }
+        } catch (err) {}
+    }
+
+    // 2. Cari di LocalStorage (iggo_members_db)
+    if (!found) {
+        try {
+            const membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+            found = membersDb.find(m =>
+                (m.idMember || "").toLowerCase() === query ||
+                (m.hp || "").toLowerCase() === query ||
+                (m.email || "").toLowerCase() === query
+            ) || null;
+        } catch (e) {
+            found = null;
+        }
+    }
+
+    if (loading) loading.classList.add("hidden");
+
+    if (found) {
+        currentKasirMember = found;
+        currentCapCount = Number(found.totalCap) || 0;
+        renderKasirMember();
+        if (result) result.classList.remove("hidden");
+    } else {
+        alert("Data Member tidak ditemukan.\nPastikan ID Member (misal: IGK-001) atau No. HP benar.");
+    }
+    return;
 
     try {
         const url = `https://docs.google.com/spreadsheets/d/${KASIR_CONFIG.SPREADSHEET_ID}/gviz/tq?tqx=out:json&gid=${KASIR_CONFIG.SHEET_GID}&_t=${Date.now()}`;
@@ -172,24 +205,13 @@ async function kasirSearchMember() {
         if (found) {
             currentKasirMember = found;
             let finalCap = found.totalCap;
-            try {
-                const apiRes = await fetch(`/api/stamps?id=${encodeURIComponent(found.idMember)}&_t=${Date.now()}`);
-                const apiData = await apiRes.json();
-                if (apiData && apiData.cap !== null && apiData.cap !== undefined) {
-                    finalCap = Number(apiData.cap);
-                } else {
-                    const localSaved = localStorage.getItem("iggo_cap_override_" + found.idMember.toLowerCase());
-                    if (localSaved !== null) finalCap = Number(localSaved);
-                }
-            } catch (e) {
-                const localSaved = localStorage.getItem("iggo_cap_override_" + found.idMember.toLowerCase());
-                if (localSaved !== null) finalCap = Number(localSaved);
-            }
+            const localSaved = localStorage.getItem("iggo_cap_override_" + found.idMember.toLowerCase());
+            if (localSaved !== null) finalCap = Number(localSaved);
             currentCapCount = finalCap;
             renderKasirMember();
             if (result) result.classList.remove("hidden");
         } else {
-            alert("Data Member tidak ditemukan.\nPastikan ID Member (misal: JNH-016) atau No. HP benar.");
+            alert("Data Member tidak ditemukan.\nPastikan ID Member (misal: IGK-001) atau No. HP benar.");
         }
     } catch (err) {
         if (loading) loading.classList.add("hidden");
@@ -261,48 +283,30 @@ async function kasirAddStamp() {
             return;
         }
         currentCapCount = 0;
-        try {
-            await fetch("/api/stamps", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: memberId, action: "set", value: 0 })
-            });
-        } catch (e) {}
     }
 
     currentCapCount++;
 
-    // 1. Simpan Real-Time ke Server API (Sinkron langsung ke HP Pelanggan saat scan QR!)
+    // Simpan ke iggo_members_db (LocalStorage) agar langsung sinkron ke pelanggan.html & pass.html
     try {
-        const res = await fetch("/api/stamps", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id: memberId, action: "set", value: currentCapCount })
-        });
-        const data = await res.json();
-        if (data && data.success) {
-            currentCapCount = data.cap;
+        const membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+        const idx = membersDb.findIndex(m => (m.idMember || "").toLowerCase() === memberId);
+        if (idx !== -1) {
+            membersDb[idx].totalCap = currentCapCount;
+            localStorage.setItem("iggo_members_db", JSON.stringify(membersDb));
         }
-    } catch (e) {
-        console.warn("Gagal simpan ke server sync API:", e);
-    }
+    } catch (e) {}
 
-    // 2. Simpan ke Google Sheets via Google Apps Script (Jika sudah dikonfigurasi)
-    const appsScriptUrl = localStorage.getItem("iggo_apps_script_url");
-    if (appsScriptUrl) {
+    // Simpan ke Supabase jika sudah dikonfigurasi
+    if (window.supabaseClient) {
         try {
-            fetch(`${appsScriptUrl}?id=${encodeURIComponent(memberId)}&action=set&value=${currentCapCount}`, {
-                method: "GET",
-                mode: "no-cors"
-            }).then(() => {
-                console.log("[GOOGLE SHEETS SYNC] Berhasil mengirim pembaruan stempel ke spreadsheet.");
-            }).catch(err => console.warn("[GOOGLE SHEETS SYNC] Gagal:", err));
-        } catch (scriptErr) {
-            console.warn("Apps Script trigger error:", scriptErr);
-        }
+            await window.supabaseClient
+                .from("members")
+                .update({ total_cap: currentCapCount })
+                .ilike("id", memberId);
+        } catch (err) {}
     }
 
-    // 3. Simpan ke localStorage cadangan
     localStorage.setItem("iggo_cap_override_" + memberId, currentCapCount);
 
     renderKasirMember();
@@ -324,20 +328,14 @@ async function kasirResetToSheet() {
     if (!currentKasirMember) return;
     const memberId = currentKasirMember.idMember.toLowerCase();
     if (confirm("Reset stempel member " + currentKasirMember.nama + " kembali ke data awal spreadsheet?")) {
-        try {
-            await fetch("/api/stamps", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ id: memberId, action: "reset" })
-            });
-        } catch (e) {}
-
         const appsScriptUrl = localStorage.getItem("iggo_apps_script_url");
         if (appsScriptUrl) {
             try {
-                fetch(`${appsScriptUrl}?id=${encodeURIComponent(memberId)}&action=reset`, {
-                    method: "GET",
-                    mode: "no-cors"
+                fetch(appsScriptUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain" },
+                    body: JSON.stringify({ id: memberId, action: "reset" })
                 });
             } catch (e) {}
         }
@@ -347,6 +345,48 @@ async function kasirResetToSheet() {
         renderKasirMember();
         alert("Data stempel berhasil di-reset ke nilai asli Google Sheets.");
     }
+}
+
+function printKasirReceipt() {
+    if (!currentKasirMember) {
+        if (typeof showToast === "function") showToast("Cari member terlebih dahulu.", "info");
+        return;
+    }
+    const rewardText = currentCapCount >= 10
+        ? "DISKON 50% ALL MENU (Siap Klaim)"
+        : currentCapCount >= 5
+            ? "FREE ES TEH JUMBO (Siap Klaim)"
+            : `Sisa ${5 - currentCapCount} cap menuju Free Es Teh`;
+
+    const win = window.open("", "_blank", "width=500,height=650");
+    win.document.write(`
+        <html><head><title>Struk IGGO Kuliner</title>
+        <style>
+            @page { size: 80mm 140mm; margin: 4mm; }
+            body { font-family: 'Courier New', monospace; width: 72mm; margin: 0 auto; padding: 6px; font-size: 12px; line-height: 1.4; color: #111; box-sizing: border-box; }
+            .center { text-align: center; }
+            .line { border-top: 1.5px dashed #333; margin: 14px 0; }
+            .bold { font-weight: bold; }
+            @media print { body { border: none; margin: 0 auto; } }
+        </style></head><body>
+            <div class="center">
+                <div class="bold" style="font-size:20px; color:#6B1414;">IGGO KULINER</div>
+                <div style="font-size:13px;">Iwan Goreng-Goreng (Since 2005)</div>
+                <div style="font-size:13px;">Jl. Kol. Abunjani No. 28, Sipin</div>
+            </div>
+            <div class="line"></div>
+            <div>Tanggal : ${new Date().toLocaleString("id-ID")}</div>
+            <div>ID      : <span class="bold">${currentKasirMember.idMember}</span></div>
+            <div>Nama    : <span class="bold">${currentKasirMember.nama}</span></div>
+            <div class="line"></div>
+            <div class="center bold" style="font-size:20px; margin: 8px 0;">TOTAL CAP: ${currentCapCount} / 10</div>
+            <div class="center" style="font-size:14px;">${rewardText}</div>
+            <div class="line"></div>
+            <div class="center" style="font-size:13px;">Terima kasih atas kunjungan Anda!</div>
+            <script>window.onload = () => { setTimeout(() => window.print(), 200); }<\/script>
+        </body></html>
+    `);
+    win.document.close();
 }
 
 function addTransactionToLog(id, nama, cap, reward) {

@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Terminal Kasir — IGGO Kuliner CRM</title>
+    <link rel="manifest" href="manifest.json">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,18 +65,11 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                <button id="appsScriptStatusBadge" onclick="configureAppsScript()"
-                    class="bg-white/10 hover:bg-white/20 text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1 cursor-pointer">
-                    ⚪ <span class="text-stone-300">Sheets</span>
-                </button>
                 <button onclick="lockTerminal()"
                     class="bg-white/10 hover:bg-white/20 text-stone-200 text-[11px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1" title="Kunci Terminal">
                     <span>🔒</span> <span class="hidden sm:inline">Kunci</span>
                 </button>
-                <a href="index.html"
-                    class="bg-white/10 hover:bg-white/20 text-yellow-300 text-[11px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-yellow-400/30 transition flex items-center gap-1" title="Buka Website">
-                    <span>🏠</span> <span class="hidden sm:inline">Web</span>
-                </a>
+                <div id="authNavbarSlot" class="flex items-center"></div>
             </div>
         </div>
     </header>
@@ -108,6 +102,20 @@
     <!-- MAIN TERMINAL CONTENT -->
     <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
 
+        <!-- REALTIME MEMBER STAT CARD -->
+        <div class="bg-gradient-to-r from-iggo-maroondark via-iggo-maroon to-iggo-maroonlight text-white rounded-2xl p-4 shadow-sm border border-iggo-gold/40 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-iggo-gold/30 flex items-center justify-center text-xl">👥</div>
+                <div>
+                    <span class="text-[10px] uppercase font-bold tracking-wider text-iggo-goldlight block">Total Member Terdaftar</span>
+                    <span id="kasirTotalMemberCount" class="font-serif text-xl sm:text-2xl font-black text-white">⏳...</span>
+                </div>
+            </div>
+            <button onclick="loadTotalMembers()" class="text-[11px] bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg border border-white/20 transition font-semibold">
+                🔄 Refresh
+            </button>
+        </div>
+
         <!-- STEP 1: SCAN OR INPUT ID MEMBER -->
         <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200 space-y-4">
             <div class="flex items-center justify-between border-b border-stone-100 pb-3">
@@ -121,7 +129,7 @@
             <!-- Search Form -->
             <div class="flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
-                    <input type="text" id="kasirQuery" placeholder="Ketik ID Member (contoh: JNH-016) atau No. HP..."
+                    <input type="text" id="kasirQuery" placeholder="Ketik ID Member (contoh: IGK-001) atau No. HP..."
                         class="w-full text-sm px-4 py-3.5 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-iggo-maroon font-medium font-mono"
                         onkeypress="if(event.key==='Enter') kasirSearchMember()">
                 </div>
@@ -131,19 +139,6 @@
                 </button>
             </div>
 
-            <!-- Quick Demo Selectors -->
-            <div class="flex items-center gap-2 flex-wrap pt-1 text-xs text-stone-500">
-                <span class="text-[11px] font-semibold text-stone-400">⚡ Demo Cepat:</span>
-                <button onclick="quickKasirSelect('JNH-016')" class="bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg font-mono text-[11px] border border-stone-200 font-semibold transition">
-                    JNH-016 (Jihan)
-                </button>
-                <button onclick="quickKasirSelect('JNH-007')" class="bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg font-mono text-[11px] border border-stone-200 font-semibold transition">
-                    JNH-007 (Novi)
-                </button>
-                <button onclick="quickKasirSelect('JNH-010')" class="bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-1 rounded-lg font-mono text-[11px] border border-stone-200 font-semibold transition">
-                    JNH-010 (Azza)
-                </button>
-            </div>
         </div>
 
         <!-- LOADING INDICATOR -->
@@ -207,7 +202,11 @@
                             class="flex-1 sm:flex-none bg-gradient-to-r from-iggo-maroon to-iggo-amber hover:brightness-110 text-white font-extrabold text-sm sm:text-base px-8 py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2">
                             <span>➕</span> Tambah 1 Stempel Transaksi
                         </button>
-                        <button onclick="kasirResetToSheet()" title="Muat Ulang Data Asli Sheet"
+                        <button onclick="printKasirReceipt()" title="Cetak Struk Stempel Mini"
+                            class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-4 rounded-2xl border border-amber-300 transition text-sm">
+                            🖨️ Struk
+                        </button>
+                        <button onclick="kasirResetToSheet()" title="Reset Stempel"
                             class="bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold px-4 py-4 rounded-2xl border border-stone-300 transition text-sm">
                             🔄
                         </button>
@@ -266,6 +265,14 @@
     </div>
 
     <!-- SCRIPT LOGIC KASIR -->
+    <script src="js/toast.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        requireAuth(["kasir"]);
+        window.addEventListener("DOMContentLoaded", () => renderAuthNavbar());
+    </script>
     <script src="js/kasir.js?v=2.0"></script>
 </body>
 

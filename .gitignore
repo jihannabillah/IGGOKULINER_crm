@@ -1,19 +1,11 @@
-# System
+# System & Editor
 .DS_Store
 Thumbs.db
+*.log
+.vscode/
+.idea/
 
-# Python
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-*.egg-info/
-dist/
-build/
-.venv/
-venv/
-
-# Data runtime (data stempel dibuat otomatis oleh server)
-# Uncomment baris di bawah jika tidak ingin push data stempel:
-# data/stamps.json
+# Environment & Vercel
+.env
+.env.local
+.vercel
