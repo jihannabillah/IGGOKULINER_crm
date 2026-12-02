@@ -20,6 +20,7 @@ window.addEventListener("DOMContentLoaded", () => {
     checkPinAuth();
     startClock();
     loadTotalMembers();
+    loadTransactionLog();
 });
 
 async function loadTotalMembers() {
@@ -409,25 +410,48 @@ function printKasirReceipt() {
     win.document.close();
 }
 
+function loadTransactionLog() {
+    try {
+        transactionHistory = JSON.parse(localStorage.getItem("iggo_kasir_shift_log") || "[]");
+    } catch (e) {
+        transactionHistory = [];
+    }
+    const tbody = document.getElementById("kasirLogTbody");
+    if (!tbody || transactionHistory.length === 0) return;
+    const emptyNotice = document.getElementById("emptyLogNotice");
+    if (emptyNotice) emptyNotice.remove();
+    tbody.innerHTML = transactionHistory.map(item => renderLogRowHtml(item)).join("");
+    const logCount = document.getElementById("logCount");
+    if (logCount) logCount.textContent = transactionHistory.length + " Transaksi";
+}
+
+function renderLogRowHtml({ time, id, nama, cap, reward }) {
+    const rewardCls = reward.includes("Free") ? "text-amber-700" : reward.includes("DISKON") ? "text-red-700 font-bold" : "text-stone-400";
+    return `
+        <tr class="hover:bg-stone-50 transition">
+            <td class="py-2.5 px-3 text-stone-500">${time}</td>
+            <td class="py-2.5 px-3 font-bold text-iggo-maroon">${id}</td>
+            <td class="py-2.5 px-3 font-sans font-semibold">${nama}</td>
+            <td class="py-2.5 px-3"><span class="bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded">${cap} / 10 Cap</span></td>
+            <td class="py-2.5 px-3 font-sans text-xs font-semibold ${rewardCls}">${reward}</td>
+        </tr>
+    `;
+}
+
 function addTransactionToLog(id, nama, cap, reward) {
     const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    transactionHistory.unshift({ time, id, nama, cap, reward });
+    const entry = { time, id, nama, cap, reward };
+    transactionHistory.unshift(entry);
+    try {
+        localStorage.setItem("iggo_kasir_shift_log", JSON.stringify(transactionHistory));
+    } catch (e) {}
 
     const tbody = document.getElementById("kasirLogTbody");
     const emptyNotice = document.getElementById("emptyLogNotice");
     if (emptyNotice) emptyNotice.remove();
 
     if (tbody) {
-        const tr = document.createElement("tr");
-        tr.className = "hover:bg-stone-50 transition";
-        tr.innerHTML = `
-            <td class="py-2.5 px-3 text-stone-500">${time}</td>
-            <td class="py-2.5 px-3 font-bold text-iggo-maroon">${id}</td>
-            <td class="py-2.5 px-3 font-sans font-semibold">${nama}</td>
-            <td class="py-2.5 px-3"><span class="bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded">${cap} / 10 Cap</span></td>
-            <td class="py-2.5 px-3 font-sans text-xs font-semibold ${reward.includes("Free") ? "text-amber-700" : reward.includes("DISKON") ? "text-red-700 font-bold" : "text-stone-400"}">${reward}</td>
-        `;
-        tbody.prepend(tr);
+        tbody.insertAdjacentHTML("afterbegin", renderLogRowHtml(entry));
     }
 
     const logCount = document.getElementById("logCount");
