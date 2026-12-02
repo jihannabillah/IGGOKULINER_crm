@@ -67,7 +67,8 @@ async function renderMemberTable() {
         .order("created_at", { ascending: false });
 
     if (error) {
-        tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-red-500">Gagal memuat data member.</td></tr>`;
+        console.error("Supabase members error:", error);
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-red-500">Gagal memuat data member: ${error.message}</td></tr>`;
         return;
     }
 
