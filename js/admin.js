@@ -104,9 +104,12 @@ function displayMemberRows(list) {
             <td class="py-3 px-3 font-mono text-stone-600">${m.email || "-"}</td>
             <td class="py-3 px-3 font-mono text-stone-500">${m.tanggal || "-"}</td>
             <td class="py-3 px-3">
-                <span class="bg-amber-100 text-amber-900 border border-amber-300 font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase">
-                    ${m.totalCap || 0}/10 Cap
-                </span>
+                ${(() => {
+                    const c = Number(m.totalCap || 0);
+                    if (c >= 10) return `<span class="bg-stone-900 text-amber-300 border border-amber-400 font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase">👑 Platinum (${c}/10)</span>`;
+                    if (c >= 5) return `<span class="bg-amber-100 text-amber-900 border border-amber-400 font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase">🥇 Gold (${c}/10)</span>`;
+                    return `<span class="bg-stone-100 text-stone-700 border border-stone-300 font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase">🥈 Silver (${c}/10)</span>`;
+                })()}
             </td>
             <td class="py-3 px-3 text-right">
                 <button onclick="deleteMember('${m.idMember}')" class="text-red-600 hover:text-red-800 font-semibold text-[11px] px-2 py-1 rounded hover:bg-red-50 transition">
@@ -389,6 +392,8 @@ async function adminSearchMember() {
 }
 
 function renderAdminCard(m) {
+    const area = document.getElementById("adminCardArea");
+    if (area) area.classList.remove("hidden");
     // Sisi Depan
     setAdminTxt("printCardNama", m.nama);
     setAdminTxt("printCardId", m.idMember);

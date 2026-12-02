@@ -4,18 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terminal Kasir — IGGO Kuliner CRM</title>
+    <title>Terminal Kasir POS — IGGO Kuliner</title>
+    <link rel="icon" href="assets/logo-iggo.jpg" type="image/jpeg">
     <link rel="manifest" href="manifest.json">
 
-    <!-- Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -23,255 +21,264 @@
                     colors: {
                         iggo: {
                             maroon: '#6B1414',
-                            maroondark: '#4A0C0C',
-                            maroonlight: '#8B2020',
+                            maroondark: '#3D0808',
+                            maroonlight: '#8B1E1E',
                             gold: '#D89624',
                             goldlight: '#F5BE58',
                             amber: '#E06D10',
-                            cream: '#FAF6F0',
-                            creambg: '#F5EFE6',
-                            warmborder: '#E8DCC4',
+                            cream: '#F8F6F2',
+                            warmborder: '#E5DDD0',
                             dark: '#1C1917'
                         }
                     },
                     fontFamily: {
                         serif: ['Cinzel', 'serif'],
-                        sans: ['Outfit', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                        body: ['Inter', 'sans-serif']
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
                     }
                 }
             }
         }
     </script>
-
-    <!-- Custom Stylesheet -->
-    <link rel="stylesheet" href="css/style.css?v=2.7">
+    <link rel="stylesheet" href="css/style.css?v=3.0">
 </head>
 
-<body class="bg-stone-100 text-stone-900 font-sans antialiased min-h-screen">
+<body class="bg-iggo-cream text-iggo-dark font-sans antialiased min-h-screen flex">
 
-    <!-- TOP NAVBAR KASIR -->
-    <header class="bg-iggo-maroondark text-white border-b-2 border-iggo-gold shadow-md">
-        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                <img src="assets/logo-iggo.jpg" alt="Logo" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-iggo-gold">
+    <!-- SIDEBAR POS -->
+    <aside id="kasirSidebar" class="fixed inset-y-0 left-0 z-40 w-60 bg-iggo-maroondark text-white transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 flex flex-col justify-between border-r border-iggo-gold/20">
+        <div>
+            <div class="p-5 flex items-center gap-3 border-b border-white/10">
+                <img src="assets/logo-iggo.jpg" alt="Logo" class="w-10 h-10 rounded-full border-2 border-iggo-gold object-cover">
                 <div>
-                    <h1 class="font-serif font-black text-sm sm:text-lg tracking-wider text-yellow-300 leading-tight">
-                        <span class="sm:hidden">IGGO KASIR</span>
-                        <span class="hidden sm:inline">IGGO KULINER • TERMINAL KASIR</span>
-                    </h1>
-                    <span class="text-[9px] text-stone-300 hidden sm:block">Sistem Validasi & Penambahan Stempel Transaksi</span>
+                    <span class="font-serif font-black text-sm tracking-wider text-iggo-goldlight block">IGGO POS</span>
+                    <span class="text-[10px] text-stone-300 uppercase tracking-widest">Terminal Kasir</span>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                <button onclick="lockTerminal()"
-                    class="bg-white/10 hover:bg-white/20 text-stone-200 text-[11px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border border-white/20 transition flex items-center gap-1" title="Kunci Terminal">
-                    <span>🔒</span> <span class="hidden sm:inline">Kunci</span>
-                </button>
-                <div id="authNavbarSlot" class="flex items-center"></div>
-            </div>
+
+            <nav class="p-4 space-y-1.5 text-xs font-semibold">
+                <a href="#posSearch" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/10 text-iggo-goldlight">
+                    <i data-lucide="scan-line" class="w-4 h-4"></i>
+                    <span>Validasi & Stempel</span>
+                </a>
+                <a href="#posLog" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-stone-300 hover:bg-white/5 hover:text-white transition">
+                    <i data-lucide="history" class="w-4 h-4"></i>
+                    <span>Riwayat Shift</span>
+                </a>
+            </nav>
         </div>
-    </header>
 
-    <!-- PIN SECURITY OVERLAY MODAL -->
-    <div id="pinModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-2 border-iggo-warmborder space-y-4">
-            <div class="w-12 h-12 bg-iggo-cream rounded-full flex items-center justify-center mx-auto text-2xl border border-iggo-warmborder">
-                🔐
+        <div class="p-4 border-t border-white/10 space-y-3">
+            <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                <span class="text-[10px] text-stone-400 uppercase font-bold block">Jam Operasional</span>
+                <span id="kasirLiveClock" class="font-mono text-sm font-bold text-iggo-goldlight mt-0.5 block">--:--:--</span>
             </div>
-            <div>
-                <h2 class="font-serif text-lg font-bold text-iggo-maroon">Otentikasi Staf Kasir</h2>
-                <p class="text-xs text-stone-500 mt-1">Masukkan PIN Kasir untuk membuka terminal operasional:</p>
-            </div>
-            <form onsubmit="handlePinSubmit(event)" class="space-y-3">
-                <input type="password" id="inputPin" maxlength="6" placeholder="Masukkan PIN Kasir"
-                    class="w-full text-center tracking-[0.5em] text-xl font-bold px-4 py-3 bg-stone-50 border-2 border-stone-200 rounded-xl focus:outline-none focus:border-iggo-maroon"
-                    autofocus>
-                <button type="submit"
-                    class="w-full bg-gradient-to-r from-iggo-maroon to-iggo-maroonlight text-white font-bold py-3 rounded-xl shadow-md transition hover:brightness-110 text-sm">
-                    Buka Terminal Kasir
-                </button>
-            </form>
-            <p class="text-[11px] text-stone-400">
-                💡 <em>Default PIN Demo: <strong>1234</strong> atau <strong>2005</strong></em>
-            </p>
-        </div>
-    </div>
-
-    <!-- MAIN TERMINAL CONTENT -->
-    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-6">
-
-        <!-- REALTIME MEMBER STAT CARD -->
-        <div class="bg-gradient-to-r from-iggo-maroondark via-iggo-maroon to-iggo-maroonlight text-white rounded-2xl p-4 shadow-sm border border-iggo-gold/40 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-white/10 border border-iggo-gold/30 flex items-center justify-center text-xl">👥</div>
-                <div>
-                    <span class="text-[10px] uppercase font-bold tracking-wider text-iggo-goldlight block">Total Member Terdaftar</span>
-                    <span id="kasirTotalMemberCount" class="font-serif text-xl sm:text-2xl font-black text-white">⏳...</span>
-                </div>
-            </div>
-            <button onclick="loadTotalMembers()" class="text-[11px] bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg border border-white/20 transition font-semibold">
-                🔄 Refresh
+            <button onclick="lockTerminal()"
+                class="w-full bg-white/10 hover:bg-white/20 text-stone-200 text-xs font-semibold py-2.5 rounded-xl border border-white/15 transition flex items-center justify-center gap-2">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+                <span>Kunci Terminal</span>
             </button>
         </div>
+    </aside>
 
-        <!-- STEP 1: SCAN OR INPUT ID MEMBER -->
-        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200 space-y-4">
-            <div class="flex items-center justify-between border-b border-stone-100 pb-3">
-                <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full bg-iggo-maroon text-white text-xs font-bold flex items-center justify-center">1</span>
-                    <h2 class="font-serif font-bold text-sm sm:text-base text-iggo-maroon">Cari & Verifikasi Pelanggan</h2>
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- TOPBAR -->
+        <header class="bg-white border-b border-iggo-warmborder sticky top-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button onclick="document.getElementById('kasirSidebar').classList.toggle('-translate-x-full')"
+                    class="lg:hidden p-2 rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-100">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div>
+                    <h1 class="font-serif font-bold text-base sm:text-lg text-iggo-maroon leading-tight">Terminal Kasir POS</h1>
+                    <p class="text-[11px] text-stone-500 hidden sm:block">Validasi kartu member & penambahan stempel transaksi</p>
                 </div>
-                <span class="text-[11px] text-stone-500 font-mono" id="kasirLiveClock">--:--:--</span>
             </div>
-
-            <!-- Search Form -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
-                <div class="relative flex-1">
-                    <input type="text" id="kasirQuery" placeholder="Ketik ID Member (contoh: IGK-001) atau No. HP..."
-                        class="w-full text-sm px-4 py-3.5 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-iggo-maroon font-medium font-mono"
-                        onkeypress="if(event.key==='Enter') kasirSearchMember()">
+            <div class="flex items-center gap-3">
+                <div id="kasirSignalBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Sinyal Online</span>
                 </div>
-                <button onclick="kasirSearchMember()"
-                    class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold px-6 py-3.5 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2">
-                    <span>🔍</span> Cari Member
+                <div id="authNavbarSlot" class="flex items-center"></div>
+            </div>
+        </header>
+
+        <!-- PIN SECURITY OVERLAY MODAL -->
+        <div id="pinModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border border-iggo-warmborder space-y-4">
+                <div class="w-14 h-14 bg-iggo-maroon text-iggo-goldlight rounded-2xl mx-auto flex items-center justify-center shadow-md">
+                    <i data-lucide="shield-check" class="w-7 h-7"></i>
+                </div>
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-iggo-maroon">Otorisasi Kasir</h2>
+                    <p class="text-xs text-stone-500 mt-1">Masukkan PIN Keamanan Terminal Kasir</p>
+                </div>
+                <form id="pinForm" onsubmit="return handlePinSubmit(event)" class="space-y-3">
+                    <input type="password" id="inputPin" maxlength="6" placeholder="••••"
+                        class="w-full text-center text-2xl font-mono tracking-[0.5em] py-3 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-iggo-maroon font-bold"
+                        required autofocus>
+                    <button type="submit" class="w-full bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold py-3.5 rounded-xl shadow-md transition text-sm">
+                        Buka Terminal Kasir
+                    </button>
+                </form>
+                <p class="text-[11px] text-stone-400">Masukkan PIN Kasir yang terdaftar untuk mengakses terminal.</p>
+            </div>
+        </div>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-6">
+
+            <!-- STAT BAR -->
+            <div class="bg-gradient-to-r from-iggo-maroondark via-iggo-maroon to-iggo-maroonlight text-white rounded-2xl p-5 shadow-md border border-iggo-gold/30 flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-white/10 border border-iggo-gold/30 flex items-center justify-center text-iggo-goldlight">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-iggo-goldlight block">Total Member Terdaftar</span>
+                        <span id="kasirTotalMemberCount" class="font-serif text-xl sm:text-2xl font-black text-white">⏳...</span>
+                    </div>
+                </div>
+                <button onclick="loadTotalMembers()" class="text-xs bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-xl border border-white/20 transition font-semibold flex items-center gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Refresh</span>
                 </button>
             </div>
 
-        </div>
-
-        <!-- LOADING INDICATOR -->
-        <div id="kasirLoading" class="hidden text-center py-10">
-            <div class="inline-block animate-spin w-8 h-8 border-3 border-iggo-gold border-t-transparent rounded-full mb-2"></div>
-            <p class="text-xs font-semibold text-stone-600">Mengambil data dari Google Sheets...</p>
-        </div>
-
-        <!-- STEP 2: MEMBER CARD & STAMP CONTROLLER (MUNCUL SETELAH DICARI) -->
-        <div id="kasirResultPanel" class="hidden space-y-6">
-
-            <!-- CUSTOMER INFO & ACTION CARD -->
-            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-2 border-iggo-gold/40 relative overflow-hidden">
-                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-stone-200">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-300">
-                                ✅ MEMBER TERVERIFIKASI
-                            </span>
-                            <span id="kasirMemberId" class="font-mono text-xs font-bold text-iggo-maroon bg-stone-100 px-2 py-0.5 rounded border border-stone-300">-</span>
-                        </div>
-                        <h2 id="kasirNama" class="font-serif text-2xl sm:text-3xl font-bold text-stone-900 mt-1 capitalize">-</h2>
-                        <p class="text-xs text-stone-500 mt-0.5">
-                            No. HP: <span id="kasirHp" class="font-mono font-semibold text-stone-700">-</span> • 
-                            Terdaftar: <span id="kasirTanggal" class="font-semibold text-stone-700">-</span>
-                        </p>
-                    </div>
-
-                    <!-- TOTAL CAP PROMINENT COUNTER -->
-                    <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 text-center min-w-[200px] shadow-sm">
-                        <span class="text-[10px] font-bold text-amber-900 uppercase tracking-widest block">Total Cap Terkumpul</span>
-                        <div class="text-3xl sm:text-4xl font-black font-mono text-iggo-maroon mt-1">
-                            <span id="kasirCapCount">0</span>
-                            <span class="text-base font-normal text-stone-500">/ 10</span>
-                        </div>
-                        <span id="kasirMilestoneStatus" class="text-[10px] text-amber-800 font-semibold block mt-1">
-                            Memuat status...
-                        </span>
-                    </div>
-                </div>
-
-                <!-- 10-STEMPEL PROGRESS GRID -->
-                <div class="pt-6 space-y-3">
-                    <span class="text-xs font-bold text-stone-700 uppercase tracking-wider block">
-                        🍽️ Visual 10 Stempel Pelanggan:
-                    </span>
-                    <div id="kasirStampsGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2">
-                        <!-- Rendered by JS -->
-                    </div>
-                </div>
-
-                <!-- KASIR ACTIONS -->
-                <div class="mt-8 pt-6 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div class="text-xs text-stone-500 text-center sm:text-left">
-                        <span class="font-bold text-stone-700 block">Aturan Kasir:</span>
-                        <span>1 Struk Transaksi = 1 Tambahan Stempel Kunjungan</span>
-                    </div>
-
-                    <div class="flex items-center gap-3 w-full sm:w-auto">
-                        <button onclick="kasirAddStamp()"
-                            class="flex-1 sm:flex-none bg-gradient-to-r from-iggo-maroon to-iggo-amber hover:brightness-110 text-white font-extrabold text-sm sm:text-base px-8 py-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2">
-                            <span>➕</span> Tambah 1 Stempel Transaksi
-                        </button>
-                        <button onclick="printKasirReceipt()" title="Cetak Struk Stempel Mini"
-                            class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-4 rounded-2xl border border-amber-300 transition text-sm">
-                            🖨️ Struk
-                        </button>
-                        <button onclick="kasirResetToSheet()" title="Reset Stempel"
-                            class="bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold px-4 py-4 rounded-2xl border border-stone-300 transition text-sm">
-                            🔄
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- TRANSACTION LOG (SESI SHIFT INI) -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-stone-200 space-y-3">
+            <!-- STEP 1: SEARCH MEMBER -->
+            <section id="posSearch" class="bg-white rounded-2xl p-6 shadow-xs border border-iggo-warmborder space-y-4">
                 <div class="flex items-center justify-between border-b border-stone-100 pb-3">
-                    <h3 class="font-serif font-bold text-sm text-stone-800 flex items-center gap-2">
-                        <span>📜</span> Riwayat Transaksi Shift Kasir
-                    </h3>
-                    <span id="logCount" class="text-xs text-stone-400 font-mono">0 Transaksi</span>
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-iggo-maroon text-white text-xs font-bold flex items-center justify-center">1</span>
+                        <h2 class="font-serif font-bold text-base text-iggo-maroon">Cari & Verifikasi Pelanggan</h2>
+                    </div>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-stone-50 text-stone-500 text-[10px] uppercase font-bold border-b border-stone-200">
-                            <tr>
-                                <th class="py-2.5 px-3">Waktu</th>
-                                <th class="py-2.5 px-3">ID Member</th>
-                                <th class="py-2.5 px-3">Nama Pelanggan</th>
-                                <th class="py-2.5 px-3">Total Cap</th>
-                                <th class="py-2.5 px-3">Keterangan Reward</th>
-                            </tr>
-                        </thead>
-                        <tbody id="kasirLogTbody" class="divide-y divide-stone-100 font-mono text-[11px]">
-                            <tr id="emptyLogNotice">
-                                <td colspan="5" class="py-6 text-center text-stone-400 font-sans italic">
-                                    Belum ada transaksi stempel pada shift ini.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="kasirQuery" placeholder="Ketik ID Member (contoh: IGK-001) atau No. HP..."
+                        class="flex-1 text-sm px-4 py-3.5 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-iggo-maroon font-medium font-mono"
+                        onkeypress="if(event.key==='Enter') kasirSearchMember()">
+                    <button onclick="kasirSearchMember()"
+                        class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold px-7 py-3.5 rounded-xl text-sm transition shadow-xs flex items-center justify-center gap-2">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span>Cari Member</span>
+                    </button>
                 </div>
+            </section>
+
+            <!-- LOADING -->
+            <div id="kasirLoading" class="hidden text-center py-10">
+                <div class="inline-block animate-spin w-8 h-8 border-4 border-iggo-gold border-t-transparent rounded-full mb-2"></div>
+                <p class="text-xs font-semibold text-stone-600">Memuat data member...</p>
             </div>
 
-        </div>
+            <!-- STEP 2: MEMBER CARD & STAMP CONTROLLER -->
+            <section id="kasirResultPanel" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-iggo-gold/50 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-5">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-300">TERVERIFIKASI</span>
+                                <span id="kasirMemberId" class="font-mono text-xs font-bold text-iggo-maroon bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200">-</span>
+                            </div>
+                            <h3 id="kasirMemberNama" class="font-serif text-2xl sm:text-3xl font-black text-iggo-dark capitalize mt-2">-</h3>
+                            <p class="text-xs text-stone-500 mt-1">
+                                No. HP: <span id="kasirMemberHp" class="font-mono font-semibold text-stone-700">-</span> • Terdaftar: <span id="kasirMemberDate">-</span>
+                            </p>
+                        </div>
 
-    </main>
+                        <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 text-center sm:min-w-[190px]">
+                            <span class="text-[10px] uppercase font-bold text-amber-800 tracking-wider block">Total Cap Terkumpul</span>
+                            <div class="text-3xl font-black font-mono text-iggo-maroon mt-0.5">
+                                <span id="kasirCapCount">0</span> <span class="text-sm font-normal text-stone-500">/ 10</span>
+                            </div>
+                            <p id="kasirRewardStatus" class="text-[11px] font-bold text-amber-700 mt-1">-</p>
+                        </div>
+                    </div>
 
-    <!-- CELEBRATION MODAL (REWARD TRIGGER) -->
-    <div id="rewardModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-yellow-400 space-y-4 animate-bounce-short">
-            <div id="rewardModalIcon" class="text-5xl">🍹</div>
-            <h3 id="rewardModalTitle" class="font-serif text-xl font-black text-iggo-maroon">Klaim Hadiah Member!</h3>
-            <p id="rewardModalDesc" class="text-xs text-stone-600 leading-relaxed">
-                Pelanggan telah mencapai target stempel!
-            </p>
-            <button onclick="closeRewardModal()"
-                class="w-full bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold py-3 rounded-xl shadow-md transition text-sm">
-                Oke, Sudah Diberikan ke Pelanggan
+                    <!-- 10-STAMP VISUAL -->
+                    <div>
+                        <span class="text-xs font-bold text-stone-500 uppercase tracking-wider block mb-3">Visual 10 Stempel Pelanggan</span>
+                        <div id="kasirStampsGrid" class="grid grid-cols-5 gap-2.5 sm:gap-3"></div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="pt-4 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <p class="text-xs text-stone-500 leading-relaxed">
+                            Pastikan pelanggan telah menyelesaikan pembayaran sebelum menambahkan stempel transaksi.
+                        </p>
+                        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                            <button onclick="kasirAddStamp()"
+                                class="flex-1 sm:flex-none bg-gradient-to-r from-iggo-maroon to-iggo-amber hover:brightness-110 text-white font-extrabold text-sm px-7 py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                                <span>Tambah 1 Stempel</span>
+                            </button>
+                            <button onclick="printKasirReceipt()" title="Cetak Struk Stempel Mini"
+                                class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-4 py-3.5 rounded-xl border border-amber-300 transition text-xs flex items-center gap-1.5">
+                                <i data-lucide="printer" class="w-4 h-4"></i>
+                                <span>Struk</span>
+                            </button>
+                            <button onclick="kasirResetToSheet()" title="Reset Stempel"
+                                class="bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold px-4 py-3.5 rounded-xl border border-stone-300 transition text-xs flex items-center gap-1.5">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                <span>Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- STEP 3: TRANSACTION LOG -->
+            <section id="posLog" class="bg-white rounded-2xl p-6 shadow-xs border border-iggo-warmborder space-y-4">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                    <h4 class="font-serif font-bold text-sm text-iggo-maroon">Riwayat Stempel Shift Ini</h4>
+                    <span class="text-[11px] text-stone-400">Otomatis tercatat per transaksi</span>
+                </div>
+                <div id="kasirLogContainer" class="text-xs text-stone-500 space-y-2 max-h-52 overflow-y-auto">
+                    <p class="text-center py-4 text-stone-400 italic">Belum ada transaksi penambahan stempel pada shift ini.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- REWARD NOTIFICATION MODAL -->
+    <div id="kasirRewardModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-2 border-iggo-gold space-y-4">
+            <div id="rewardModalEmoji" class="text-6xl">🎉</div>
+            <h3 id="rewardModalTitle" class="font-serif text-2xl font-black text-iggo-maroon">Hadiah Terbuka!</h3>
+            <p id="rewardModalDesc" class="text-sm text-stone-600 leading-relaxed">-</p>
+            <button onclick="closeRewardModal()" class="w-full bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold py-3.5 rounded-xl transition text-sm">
+                Tutup & Lanjutkan
+            </button>
         </div>
     </div>
 
-    <!-- SCRIPT LOGIC KASIR -->
     <script src="js/toast.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/auth.js"></script>
     <script>
         requireAuth(["kasir"]);
-        window.addEventListener("DOMContentLoaded", () => renderAuthNavbar());
+        window.addEventListener("DOMContentLoaded", () => {
+            renderAuthNavbar();
+            if (typeof lucide !== "undefined") lucide.createIcons();
+            updateKasirSignal();
+        });
+        function updateKasirSignal() {
+            const el = document.getElementById("kasirSignalBadge");
+            if (!el) return;
+            if (navigator.onLine) {
+                el.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200";
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Sinyal Online</span>`;
+            } else {
+                el.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border bg-red-50 text-red-700 border-red-200";
+                el.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span><span>Offline</span>`;
+            }
+        }
+        window.addEventListener("online", updateKasirSignal);
+        window.addEventListener("offline", updateKasirSignal);
     </script>
     <script src="js/kasir.js?v=2.0"></script>
 </body>

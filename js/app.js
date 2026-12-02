@@ -663,14 +663,14 @@ function renderCard(m) {
     if (banner) {
         const rem = 10 - effectiveCap;
         if (effectiveCap >= 10) {
-            banner.className = "bg-gradient-to-r from-yellow-100 to-amber-100 border-2 border-yellow-400 rounded-2xl p-4 text-center text-xs text-amber-950 font-bold leading-relaxed shadow-md";
-            banner.innerHTML = "👑 <strong>Luar Biasa! 10 Cap Lengkap Tercapai.</strong><br>Tunjukkan kartu ini ke kasir IGGO Kuliner sekarang untuk klaim <strong>Diskon 50% All Menu</strong> atau <strong>1 Porsi Menu Signature Spesial</strong>!";
+            banner.className = "bg-gradient-to-r from-stone-900 to-iggo-maroondark border-2 border-yellow-400 rounded-2xl p-4 text-center text-xs text-amber-200 font-bold leading-relaxed shadow-md";
+            banner.innerHTML = "👑 <strong>Level Platinum (10/10 Cap)!</strong><br>Tunjukkan kartu ini ke kasir IGGO Kuliner untuk klaim <strong>Diskon 50% All Menu</strong>!";
         } else if (effectiveCap >= 5) {
             banner.className = "bg-gradient-to-r from-orange-50 to-amber-50 border border-amber-300 rounded-2xl p-4 text-center text-xs text-amber-900 font-medium leading-relaxed shadow-sm";
-            banner.innerHTML = `🍹 <strong>Cap ke-5 Tercapai (Klaim Free Es Teh Jumbo)!</strong><br>Kumpulkan <strong>${rem} stempel lagi</strong> untuk membuka Hadiah Akbar <strong>Diskon 50%</strong> di Cap ke-10!`;
+            banner.innerHTML = `🥇 <strong>Level Gold (${effectiveCap}/10 Cap) — Klaim Free Es Teh Jumbo!</strong><br>Kumpulkan <strong>${rem} cap lagi</strong> untuk naik ke <strong>Level Platinum (Diskon 50%)</strong>!`;
         } else {
-            banner.className = "bg-gradient-to-r from-amber-50/70 to-orange-50/70 border border-amber-200 rounded-2xl p-4 text-center text-xs text-stone-700 font-medium leading-relaxed shadow-sm";
-            banner.innerHTML = `✨ Kumpulkan <strong>${5 - effectiveCap} stempel lagi</strong> untuk menikmati <strong>Free Es Teh Jumbo Segar</strong> di Cap ke-5!`;
+            banner.className = "bg-gradient-to-r from-stone-50 to-amber-50/70 border border-stone-200 rounded-2xl p-4 text-center text-xs text-stone-700 font-medium leading-relaxed shadow-sm";
+            banner.innerHTML = `🥈 <strong>Level Silver (${effectiveCap}/10 Cap)</strong> • Kumpulkan <strong>${5 - effectiveCap} cap lagi</strong> untuk naik ke <strong>Level Gold (Free Es Teh Jumbo)</strong>!`;
         }
     }
 
@@ -698,31 +698,90 @@ async function downloadCardFront() {
         btn.disabled = true;
     }
 
-    // Pastikan gambar background menggunakan Base64 lokal jika tersedia agar html2canvas tidak terhambat CORS/resolusi async
-    const bgImg = document.getElementById("memberCardFrontBg");
-    const originalBgSrc = bgImg ? bgImg.src : "";
-    if (bgImg && window.CARD_BG_BASE64) {
-        bgImg.src = window.CARD_BG_BASE64;
-    }
+    const nama = (currentMemberData.nama || "-").trim();
+    const idMember = (currentMemberData.idMember || "-").trim();
+    const tanggal = "MEMBER SEJAK: " + (currentMemberData.tanggal || "-").trim();
+    const qrImgEl = document.getElementById("printCardQr");
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 569;
+    const ctx = canvas.getContext("2d");
+
+    const loadImg = (src) => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+    });
 
     try {
-        // Tunggu font selesai dimuat agar ukuran text stabil saat di-render html2canvas
-        if (document.fonts && document.fonts.ready) {
-            await document.fonts.ready;
+        const bg = await loadImg(window.CARD_BG_BASE64 || "assets/card-bg-iggo.png");
+        ctx.drawImage(bg, 0, 0, 1024, 569);
+
+        // 1. NAMA ANGGOTA
+        ctx.fillStyle = "#691212";
+        ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+        ctx.textBaseline = "top";
+        ctx.fillText("NAMA ANGGOTA", 77, 218);
+
+        ctx.fillStyle = "#260505";
+        ctx.font = "900 36px 'Playfair Display', Georgia, serif";
+        ctx.fillText(nama, 77, 242, 560);
+
+        // 2. NOMOR ID MEMBER
+        ctx.fillStyle = "#691212";
+        ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("NOMOR ID MEMBER", 77, 295);
+
+        // Pill Maroon untuk ID
+        ctx.font = "900 24px monospace";
+        const idTextWidth = ctx.measureText(idMember).width;
+        const pillW = Math.max(120, idTextWidth + 32);
+        const pillH = 40;
+        ctx.fillStyle = "#7B1818";
+        ctx.beginPath();
+        ctx.roundRect(77, 320, pillW, pillH, 10);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#FEF3C7";
+        ctx.textBaseline = "middle";
+        ctx.fillText(idMember, 77 + 16, 320 + pillH / 2 + 1);
+
+        // Pill Gold untuk VIP DINING
+        const vipX = 77 + pillW + 14;
+        const vipW = 130;
+        const vipH = 34;
+        ctx.fillStyle = "#F59E0B";
+        ctx.beginPath();
+        ctx.roundRect(vipX, 323, vipW, vipH, 17);
+        ctx.fill();
+
+        ctx.fillStyle = "#1C1917";
+        ctx.font = "900 15px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText("VIP DINING", vipX + 20, 323 + vipH / 2 + 1);
+
+        // 3. MEMBER SEJAK
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "#551010";
+        ctx.font = "700 16px monospace";
+        ctx.fillText(tanggal, 77, 376);
+
+        // 4. QR CODE di dalam kotak putih
+        if (qrImgEl && qrImgEl.src) {
+            try {
+                const qr = await loadImg(qrImgEl.src);
+                ctx.drawImage(qr, 709, 299, 126, 123);
+            } catch (e) {}
         }
 
-        const cardEl = document.getElementById("memberCardFront");
-        const canvas = await html2canvas(cardEl, {
-            scale: 3,
-            useCORS: true,
-            allowTaint: true,
-            backgroundColor: null
-        });
-
-        const imgUrl = canvas.toDataURL("image/png");
         const downloadLink = document.createElement("a");
-        downloadLink.href = imgUrl;
-        downloadLink.download = `Kartu-VIP-Depan-${currentMemberData.idMember}-${currentMemberData.nama.replace(/\s+/g, '_')}.png`;
+        downloadLink.href = canvas.toDataURL("image/png");
+        downloadLink.download = `Kartu-VIP-Depan-${idMember}-${nama.replace(/\s+/g, '_')}.png`;
         document.body.appendChild(downloadLink);
         downloadLink.click();
         document.body.removeChild(downloadLink);
@@ -730,9 +789,6 @@ async function downloadCardFront() {
         console.error(err);
         alert("Gagal mengunduh kartu. Anda juga dapat menggunakan tombol Cetak Kartu.");
     } finally {
-        if (bgImg && originalBgSrc) {
-            bgImg.src = originalBgSrc;
-        }
         if (btn) {
             btn.innerHTML = originalText;
             btn.disabled = false;

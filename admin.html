@@ -4,17 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Admin & Cetak Kartu — IGGO Kuliner CRM</title>
+    <title>Portal Admin & CRM — IGGO Kuliner</title>
+    <link rel="icon" href="assets/logo-iggo.jpg" type="image/jpeg">
+    <link rel="manifest" href="manifest.json">
 
-    <!-- Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="js/card-bg-data.js"></script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -22,345 +25,410 @@
                     colors: {
                         iggo: {
                             maroon: '#6B1414',
-                            maroondark: '#4A0C0C',
-                            maroonlight: '#8B2020',
+                            maroondark: '#3D0808',
+                            maroonlight: '#8B1E1E',
                             gold: '#D89624',
                             goldlight: '#F5BE58',
-                            amber: '#E06D10',
-                            cream: '#FAF6F0',
-                            creambg: '#F5EFE6',
-                            warmborder: '#E8DCC4',
+                            cream: '#F8F6F2',
+                            warmborder: '#E5DDD0',
                             dark: '#1C1917'
                         }
                     },
                     fontFamily: {
                         serif: ['Cinzel', 'serif'],
-                        sans: ['Outfit', 'sans-serif'],
-                        body: ['Inter', 'sans-serif']
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
                     }
                 }
             }
         }
     </script>
-
-    <!-- html2canvas for PNG Export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
-    <!-- Custom Stylesheet -->
     <link rel="stylesheet" href="css/style.css?v=3.0">
 </head>
 
-<body class="bg-iggo-cream text-iggo-dark font-sans antialiased min-h-screen">
+<body class="bg-iggo-cream text-iggo-dark font-sans antialiased min-h-screen flex">
 
-    <!-- TOP NAVBAR ADMIN -->
-    <header class="no-print bg-iggo-maroondark text-white border-b-2 border-iggo-gold shadow-md">
-        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                <img src="assets/logo-iggo.jpg" alt="Logo" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-iggo-gold object-cover">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="adminSidebar" class="no-print fixed inset-y-0 left-0 z-40 w-64 bg-iggo-maroondark text-white transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 flex flex-col justify-between border-r border-iggo-gold/20">
+        <div>
+            <div class="p-5 flex items-center gap-3 border-b border-white/10">
+                <img src="assets/logo-iggo.jpg" alt="Logo" class="w-10 h-10 rounded-full border-2 border-iggo-gold object-cover">
                 <div>
-                    <h1 class="font-serif font-black text-sm sm:text-lg tracking-wider text-yellow-300 leading-tight">
-                        <span class="sm:hidden">IGGO ADMIN</span>
-                        <span class="hidden sm:inline">IGGO KULINER • PORTAL OWNER & ADMIN</span>
-                    </h1>
-                    <span class="text-[9px] text-stone-300 hidden sm:block">Pusat Cetak Kartu Member & Manajemen CRM</span>
+                    <span class="font-serif font-black text-sm tracking-wider text-iggo-goldlight block">IGGO KULINER</span>
+                    <span class="text-[10px] text-stone-300 uppercase tracking-widest">Owner & Admin</span>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-                <div id="authNavbarSlot" class="flex items-center"></div>
-            </div>
+
+            <nav class="p-4 space-y-1.5 text-xs font-semibold">
+                <a href="#kpiSection" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/10 text-iggo-goldlight">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Ringkasan & Grafik</span>
+                </a>
+                <a href="#kasirSection" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-stone-300 hover:bg-white/5 hover:text-white transition">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Manajemen Kasir</span>
+                </a>
+                <a href="#memberSection" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-stone-300 hover:bg-white/5 hover:text-white transition">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                    <span>Database Member</span>
+                </a>
+                <a href="#cetakSection" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-stone-300 hover:bg-white/5 hover:text-white transition">
+                    <i data-lucide="credit-card" class="w-4 h-4"></i>
+                    <span>Cetak Kartu VIP</span>
+                </a>
+            </nav>
         </div>
-    </header>
 
-    <!-- MAIN ADMIN WRAPPER -->
-    <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+        <div class="p-4 border-t border-white/10 text-[11px] text-stone-400">
+            <p class="font-semibold text-stone-300">IGGO Kuliner CRM</p>
+            <p class="mt-0.5">Since 2005 • Jambi</p>
+        </div>
+    </aside>
 
-        <!-- REALTIME MEMBER STAT CARD -->
-        <section class="no-print grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-gradient-to-br from-iggo-maroondark via-iggo-maroon to-iggo-maroonlight text-white rounded-3xl p-5 shadow-md border border-iggo-gold/40 flex items-center justify-between">
-                <div>
-                    <span class="text-[10px] uppercase font-bold tracking-widest text-iggo-goldlight block">Statistik Pelanggan</span>
-                    <h3 class="text-xs font-semibold text-stone-200 mt-0.5">Total Member</h3>
-                    <p id="adminTotalMemberCount" class="font-serif text-3xl font-black text-white mt-1">⏳...</p>
-                </div>
-                <div class="w-12 h-12 rounded-2xl bg-white/10 border border-iggo-gold/30 flex items-center justify-center text-2xl">
-                    👥
-                </div>
-            </div>
-        </section>
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
 
-        <!-- MANAJEMEN AKUN KASIR -->
-        <section class="no-print bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-iggo-warmborder space-y-5">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
-                <div>
-                    <span class="text-[10px] uppercase font-bold tracking-widest text-iggo-gold bg-iggo-gold/10 px-3 py-1 rounded-full border border-iggo-gold/30">
-                        Manajemen Staf
-                    </span>
-                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-iggo-maroon mt-1">Manajemen Akun Kasir</h2>
-                    <p class="text-xs text-stone-500">Tambah dan kelola akun staf kasir yang dapat mengakses Terminal Kasir.</p>
-                </div>
-            </div>
-
-            <form id="addKasirForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <input type="text" id="kasirNamaInput" required placeholder="Nama Lengkap Kasir"
-                    class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
-                <input type="email" id="kasirEmailInput" required placeholder="Email Kasir"
-                    class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
-                <input type="password" id="kasirPassInput" required minlength="6" placeholder="Password (Min. 6 char)"
-                    class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
-                <button type="submit"
-                    class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold text-xs py-2.5 px-4 rounded-xl transition shadow-sm">
-                    + Tambah Akun Kasir
+        <!-- TOPBAR -->
+        <header class="no-print bg-white border-b border-iggo-warmborder sticky top-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button onclick="document.getElementById('adminSidebar').classList.toggle('-translate-x-full')"
+                    class="lg:hidden p-2 rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-100">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
-            </form>
-
-            <div id="kasirListContainer" class="divide-y divide-stone-100 text-xs"></div>
-        </section>
-
-        <!-- DAFTAR LENGKAP MEMBER -->
-        <section class="no-print bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-iggo-warmborder space-y-5">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
                 <div>
-                    <span class="text-[10px] uppercase font-bold tracking-widest text-iggo-gold bg-iggo-gold/10 px-3 py-1 rounded-full border border-iggo-gold/30">
-                        Database Pelanggan
-                    </span>
-                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-iggo-maroon mt-1">Daftar Lengkap Member</h2>
-                    <p class="text-xs text-stone-500">Seluruh akun pelanggan yang terdaftar di sistem CRM IGGO Kuliner.</p>
+                    <h1 class="font-serif font-bold text-base sm:text-lg text-iggo-maroon leading-tight">Dashboard Owner & Admin</h1>
+                    <p class="text-[11px] text-stone-500 hidden sm:block">Kelola member VIP, staf kasir, dan cetak kartu resmi</p>
                 </div>
-                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                    <input type="text" id="memberSearchFilter" oninput="filterMemberTable()" placeholder="🔍 Cari nama atau email..."
-                        class="w-full sm:w-60 px-3.5 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
-                    <button onclick="exportMembersCSV()"
-                        class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition shadow-xs whitespace-nowrap">
-                        📥 Export CSV
+            </div>
+            <div id="authNavbarSlot" class="flex items-center"></div>
+        </header>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8 space-y-8">
+
+            <!-- KPI STAT CARDS -->
+            <section id="kpiSection" class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-gradient-to-br from-iggo-maroondark via-iggo-maroon to-iggo-maroonlight text-white rounded-2xl p-5 shadow-md border border-iggo-gold/30 flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-iggo-goldlight block">Database Aktif</span>
+                        <h3 class="text-xs font-medium text-stone-200 mt-0.5">Total Member</h3>
+                        <p id="adminTotalMemberCount" class="font-serif text-3xl font-black text-white mt-1">⏳...</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-white/10 flex items-center justify-center text-iggo-goldlight">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-xs border border-iggo-warmborder flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-emerald-700 block">Program Loyalitas</span>
+                        <h3 class="text-xs font-medium text-stone-500 mt-0.5">Target Reward</h3>
+                        <p class="font-serif text-2xl font-bold text-stone-800 mt-1">10 Cap</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                        <i data-lucide="gift" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-xs border border-iggo-warmborder flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-amber-700 block">Reward Cap ke-5</span>
+                        <h3 class="text-xs font-medium text-stone-500 mt-0.5">Level Gold</h3>
+                        <p class="font-serif text-xl font-bold text-stone-800 mt-1">Free Es Teh</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                        <i data-lucide="cup-soda" class="w-6 h-6"></i>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-xs border border-iggo-warmborder flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-iggo-maroon block">Reward Cap ke-10</span>
+                        <h3 class="text-xs font-medium text-stone-500 mt-0.5">Level Platinum</h3>
+                        <p class="font-serif text-xl font-bold text-stone-800 mt-1">Diskon 50%</p>
+                    </div>
+                    <div class="w-11 h-11 rounded-xl bg-red-50 text-iggo-maroon flex items-center justify-center">
+                        <i data-lucide="crown" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GRAFIK RINGKAS (CHART.JS) -->
+            <section class="no-print bg-white rounded-2xl p-6 shadow-xs border border-iggo-warmborder">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="font-serif text-lg font-bold text-iggo-maroon">Distribusi Level Member</h2>
+                        <p class="text-xs text-stone-500">Visualisasi tingkat loyalitas pelanggan saat ini</p>
+                    </div>
+                </div>
+                <div class="h-56 w-full">
+                    <canvas id="adminLoyaltyChart"></canvas>
+                </div>
+            </section>
+
+            <!-- MANAJEMEN AKUN KASIR -->
+            <section id="kasirSection" class="no-print bg-white rounded-2xl p-6 shadow-xs border border-iggo-warmborder space-y-5">
+                <div class="border-b border-stone-100 pb-4">
+                    <h2 class="font-serif text-lg font-bold text-iggo-maroon">Manajemen Akun Kasir</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Tambah dan kelola akun staf kasir yang dapat mengakses Terminal Kasir.</p>
+                </div>
+
+                <form id="addKasirForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <input type="text" id="kasirNamaInput" required placeholder="Nama Lengkap Kasir"
+                        class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
+                    <input type="email" id="kasirEmailInput" required placeholder="Email Kasir"
+                        class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
+                    <input type="password" id="kasirPassInput" required minlength="6" placeholder="Password (Min. 6 char)"
+                        class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
+                    <button type="submit"
+                        class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold text-xs py-2.5 px-4 rounded-xl transition shadow-xs flex items-center justify-center gap-1.5">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Tambah Kasir</span>
+                    </button>
+                </form>
+
+                <div id="kasirListContainer" class="divide-y divide-stone-100 text-xs"></div>
+            </section>
+
+            <!-- DAFTAR LENGKAP MEMBER -->
+            <section id="memberSection" class="no-print bg-white rounded-2xl p-6 shadow-xs border border-iggo-warmborder space-y-5">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
+                    <div>
+                        <h2 class="font-serif text-lg font-bold text-iggo-maroon">Daftar Lengkap Member</h2>
+                        <p class="text-xs text-stone-500 mt-0.5">Seluruh pelanggan VIP yang terdaftar di sistem CRM IGGO Kuliner.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                        <input type="text" id="memberSearchFilter" oninput="filterMemberTable()" placeholder="Cari nama atau email..."
+                            class="w-full sm:w-60 px-3.5 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
+                        <button onclick="exportMembersCSV()"
+                            class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs px-4 py-2 rounded-xl transition shadow-xs whitespace-nowrap flex items-center justify-center gap-1.5">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Export CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-stone-200 text-[11px] uppercase tracking-wider text-stone-500 bg-stone-50">
+                                <th class="py-3 px-3 rounded-tl-xl">No</th>
+                                <th class="py-3 px-3">ID Member</th>
+                                <th class="py-3 px-3">Nama Lengkap</th>
+                                <th class="py-3 px-3">No. HP / WA</th>
+                                <th class="py-3 px-3">Alamat</th>
+                                <th class="py-3 px-3">Instagram</th>
+                                <th class="py-3 px-3">Email</th>
+                                <th class="py-3 px-3">Tgl Daftar</th>
+                                <th class="py-3 px-3">Level & Cap</th>
+                                <th class="py-3 px-3 rounded-tr-xl text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberTableBody" class="divide-y divide-stone-100">
+                            <tr>
+                                <td colspan="10" class="py-6 text-center text-stone-400">Memuat data member...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SEARCH & CARD SELECTOR -->
+            <section id="cetakSection" class="no-print bg-white rounded-2xl p-6 shadow-xs border border-iggo-warmborder space-y-5">
+                <div class="border-b border-stone-100 pb-4">
+                    <h2 class="font-serif text-lg font-bold text-iggo-maroon">Pilih Member untuk Dicetak</h2>
+                    <p class="text-xs text-stone-500 mt-0.5">Masukkan ID Member (misal: IGK-001) atau No. HP:</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="adminQuery" placeholder="Contoh: IGK-001 atau 0812xxxx"
+                        class="w-full text-sm px-4 py-3 bg-stone-50 border border-iggo-warmborder rounded-xl focus:outline-none focus:border-iggo-maroon font-medium font-mono"
+                        onkeypress="if(event.key==='Enter') adminSearchMember()">
+                    <button onclick="adminSearchMember()"
+                        class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold px-7 py-3 rounded-xl text-sm transition shadow-xs flex items-center justify-center gap-2 whitespace-nowrap">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span>Muat Kartu</span>
                     </button>
                 </div>
+            </section>
+
+            <!-- LOADING -->
+            <div id="adminLoading" class="hidden text-center py-10">
+                <div class="inline-block animate-spin w-8 h-8 border-4 border-iggo-gold border-t-transparent rounded-full mb-2"></div>
+                <p class="text-xs font-semibold text-stone-600">Memuat kartu member...</p>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="border-b border-stone-200 text-[11px] uppercase tracking-wider text-stone-500 bg-stone-50/70">
-                            <th class="py-3 px-3 rounded-tl-xl">No</th>
-                            <th class="py-3 px-3">ID Member</th>
-                            <th class="py-3 px-3">Nama Lengkap</th>
-                            <th class="py-3 px-3">No. HP / WA</th>
-                            <th class="py-3 px-3">Alamat</th>
-                            <th class="py-3 px-3">Instagram</th>
-                            <th class="py-3 px-3">Email</th>
-                            <th class="py-3 px-3">Tgl Daftar</th>
-                            <th class="py-3 px-3">Total Cap</th>
-                            <th class="py-3 px-3 rounded-tr-xl text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="memberTableBody" class="divide-y divide-stone-100">
-                        <tr>
-                            <td colspan="10" class="py-6 text-center text-stone-400">Memuat data member...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- SEARCH & CARD SELECTOR -->
-        <section class="no-print bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-iggo-warmborder space-y-5">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-stone-100 pb-4">
-                <div>
-                    <span class="text-[10px] uppercase font-bold tracking-widest text-iggo-gold bg-iggo-gold/10 px-3 py-1 rounded-full border border-iggo-gold/30">
-                        Manajemen Kartu Fisik
-                    </span>
-                    <h2 class="font-serif text-xl sm:text-2xl font-bold text-iggo-maroon mt-1">Pilih Member untuk Dicetak</h2>
-                    <p class="text-xs text-stone-500">Masukkan ID Member (misal: IGK-001) atau No. HP:</p>
+            <!-- PRINTABLE CARD AREA -->
+            <section id="adminCardArea" class="hidden bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-iggo-warmborder space-y-8">
+                <div class="no-print text-center space-y-1.5">
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold text-iggo-maroon">Kartu Siap Cetak (Depan & Belakang)</h3>
+                    <p class="text-xs text-stone-500 max-w-lg mx-auto">
+                        Kartu fisik tidak memuat jumlah cap. Saat QR code di-scan kamera smartphone, sistem otomatis membuka <strong>pass.html</strong> yang menampilkan total cap & hadiah pelanggan secara live.
+                    </p>
                 </div>
-            </div>
 
-            <!-- Search Field -->
-            <div class="flex flex-col sm:flex-row gap-2.5">
-                <input type="text" id="adminQuery" placeholder="Contoh: IGK-001 atau 0812xxxx"
-                    class="w-full text-sm px-4 py-3.5 bg-stone-50 border border-iggo-warmborder rounded-xl focus:outline-none focus:border-iggo-maroon font-medium font-mono"
-                    onkeypress="if(event.key==='Enter') adminSearchMember()">
-                <button onclick="adminSearchMember()"
-                    class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold px-7 py-3.5 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2 whitespace-nowrap">
-                    <span>🔍</span> Muat Kartu
-                </button>
-            </div>
-        </section>
+                <div id="printableCardArea" class="flex flex-col md:flex-row items-center justify-center gap-8">
+                    <!-- SISI DEPAN -->
+                    <div class="flex flex-col items-center w-full max-w-[460px]">
+                        <div class="no-print flex items-center justify-between w-full mb-2 px-1">
+                            <span class="text-xs font-bold text-stone-500 uppercase tracking-wider">Sisi Depan (Front)</span>
+                        </div>
 
-        <!-- LOADING -->
-        <div id="adminLoading" class="hidden text-center py-10">
-            <div class="inline-block animate-spin w-8 h-8 border-3 border-iggo-gold border-t-transparent rounded-full mb-2"></div>
-            <p class="text-xs font-semibold text-stone-600">Mengambil data dari Google Sheets...</p>
-        </div>
+                        <div id="memberCardFront"
+                            class="w-full aspect-[1024/569] rounded-2xl sm:rounded-3xl relative shadow-card-gold overflow-hidden border-2 border-red-900/60 select-none iggo-seafood-card">
+                            <img id="memberCardFrontBg" src="assets/card-bg-iggo.png" alt="Kartu Member Seafood IGGO Kuliner"
+                                class="absolute inset-0 w-full h-full object-cover pointer-events-none z-0">
 
-        <!-- MEMBER CARD PRINTING AREA -->
-        <section id="adminCardSection" class="bg-white rounded-3xl p-6 sm:p-9 shadow-sm border border-iggo-warmborder space-y-8">
-
-            <div class="no-print text-center max-w-xl mx-auto space-y-1">
-                <span class="text-[10px] tracking-widest font-bold text-iggo-maroon uppercase bg-iggo-creambg px-3.5 py-1 rounded-full border border-iggo-warmborder">
-                    Desain Cetak Standar Kartu Member VIP
-                </span>
-                <h3 class="font-serif text-2xl font-bold text-iggo-maroon">Kartu Siap Cetak (Depan & Belakang)</h3>
-                <p class="text-xs text-stone-500">
-                    💡 <em>Kartu fisik tidak memuat jumlah cap. Saat QR code di-scan kamera smartphone, sistem otomatis membuka <strong>pass.html</strong> yang menampilkan total cap & hadiah pelanggan secara live.</em>
-                </p>
-            </div>
-
-            <!-- PRINTABLE CARD PREVIEW CONTAINER -->
-            <div id="printableCardArea" class="flex flex-col lg:flex-row items-center justify-center gap-8">
-
-                <!-- SISI DEPAN (FRONT) -->
-                <div class="flex flex-col items-center w-full max-w-[460px]">
-                    <div class="no-print flex items-center justify-between w-full mb-2 px-1">
-                        <span class="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
-                            <span>💳</span> Sisi Depan (Front)
-                        </span>
-                        <span class="text-[10px] font-extrabold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs">
-                            <span>🍤</span> Ciri Khas Seafood IGGO
-                        </span>
-                    </div>
-
-                    <div id="memberCardFront"
-                        class="w-full aspect-[1024/569] rounded-2xl sm:rounded-3xl relative shadow-card-gold overflow-hidden border-2 border-red-900/60 select-none iggo-seafood-card">
-
-                        <!-- Gambar Latar Belakang Kartu Asli Seafood IGGO (Ada Logo IGGO, Udang Windu Merah, Kepiting & Frame QR) -->
-                        <img src="assets/card-bg-iggo.png" alt="Kartu Member Seafood IGGO Kuliner"
-                            class="absolute inset-0 w-full h-full object-cover pointer-events-none z-0">
-
-                        <!-- OVERLAY INFORMASI MEMBER (Di area terbuka antara Logo Atas dan Kepiting Bawah) -->
-                        <div
-                            class="absolute z-10 left-[7.5%] top-[37.5%] w-[58%] h-[32%] flex flex-col justify-between pointer-events-none"
-                            style="line-height: 1.1;">
-                            
-                            <!-- Nama Anggota -->
-                            <div class="leading-none">
-                                <span class="text-[7.5px] sm:text-[9.5px] font-black uppercase tracking-wider text-[#691212] block mb-0.5">
-                                    NAMA ANGGOTA
-                                </span>
-                                <h3 id="printCardNama"
-                                    class="text-[12px] sm:text-base md:text-lg font-serif font-black text-[#260505] capitalize truncate tracking-wide leading-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]">
-                                    -
-                                </h3>
-                            </div>
-
-                            <!-- Nomor ID Member & Badge VIP -->
-                            <div class="leading-none">
-                                <span class="text-[6.5px] sm:text-[8px] font-black uppercase tracking-wider text-[#691212] block mb-0.5">
-                                    NOMOR ID MEMBER
-                                </span>
-                                <div class="flex items-center gap-1.5">
-                                    <span id="printCardId"
-                                        class="font-mono text-[9px] sm:text-xs md:text-sm font-black text-amber-100 bg-[#7B1818] px-1.5 sm:px-2 py-0.5 rounded sm:rounded-md border border-amber-400/60 shadow-xs inline-block leading-none">
-                                        IGK-001
+                            <div class="absolute z-10 left-[7.5%] top-[37.5%] w-[58%] h-[32%] flex flex-col justify-between pointer-events-none"
+                                style="line-height: 1.1;">
+                                <div class="leading-none">
+                                    <span class="text-[7.5px] sm:text-[9.5px] font-black uppercase tracking-wider text-[#691212] block mb-0.5">
+                                        NAMA ANGGOTA
                                     </span>
-                                    <span class="text-[6.5px] sm:text-[8px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-900 px-1.5 py-0.5 rounded-full shadow-xs inline-block leading-none">
-                                        VIP DINING
+                                    <h3 id="printCardNama"
+                                        class="text-[12px] sm:text-base md:text-lg font-serif font-black text-[#260505] capitalize truncate tracking-wide leading-tight drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]">
+                                        -
+                                    </h3>
+                                </div>
+
+                                <div class="leading-none">
+                                    <span class="text-[6.5px] sm:text-[8px] font-black uppercase tracking-wider text-[#691212] block mb-0.5">
+                                        NOMOR ID MEMBER
+                                    </span>
+                                    <div class="flex items-center gap-1.5">
+                                        <span id="printCardId"
+                                            class="font-mono text-[9px] sm:text-xs md:text-sm font-black text-amber-100 bg-[#7B1818] px-1.5 sm:px-2 py-0.5 rounded sm:rounded-md border border-amber-400/60 shadow-xs inline-block leading-none">
+                                            IGK-001
+                                        </span>
+                                        <span class="text-[6.5px] sm:text-[8px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-yellow-500 text-stone-900 px-1.5 py-0.5 rounded-full shadow-xs inline-block leading-none">
+                                            VIP DINING
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="leading-none">
+                                    <span id="printCardDate"
+                                        class="font-mono text-[6.5px] sm:text-[8px] font-bold text-[#551010] drop-shadow-[0_1px_1px_rgba(255,255,255,0.7)] block truncate">
+                                        MEMBER SEJAK: -
                                     </span>
                                 </div>
                             </div>
 
-                            <!-- Tanggal Bergabung -->
-                            <div class="leading-none">
-                                <span id="printCardDate"
-                                    class="font-mono text-[6.5px] sm:text-[8px] font-bold text-[#551010] drop-shadow-[0_1px_1px_rgba(255,255,255,0.7)] block truncate">
-                                    MEMBER SEJAK: -
-                                </span>
+                            <div class="absolute z-10 left-[68.65%] top-[51.5%] w-[13.5%] h-[23.7%] flex items-center justify-center p-0.5 pointer-events-auto">
+                                <img id="printCardQr" src="" alt="QR Member" class="w-full h-full object-contain rounded-md" crossorigin="anonymous">
                             </div>
                         </div>
+                    </div>
 
-                        <!-- OVERLAY QR CODE DI DALAM KOTAK PUTIH KARTU SEAFOOD -->
-                        <div
-                            class="absolute z-10 left-[68.65%] top-[51.5%] w-[13.5%] h-[23.7%] flex items-center justify-center p-0.5 pointer-events-auto">
-                            <img id="printCardQr" src="" alt="QR Member"
-                                class="w-full h-full object-contain rounded-md" crossorigin="anonymous">
+                    <!-- SISI BELAKANG -->
+                    <div class="flex flex-col items-center w-full max-w-[460px]">
+                        <span class="no-print text-xs font-bold text-stone-500 mb-2 uppercase tracking-wider">Sisi Belakang (Back)</span>
+
+                        <div id="memberCardBack"
+                            class="w-full aspect-[1024/569] rounded-2xl sm:rounded-3xl iggo-card-mesh gold-card-border text-white flex flex-col justify-between relative shadow-card-gold overflow-hidden">
+                            <div class="card-geometric-pattern"></div>
+                            <div class="w-full h-7 sm:h-9 magnetic-stripe mt-2.5 sm:mt-4 relative z-10"></div>
+
+                            <div class="relative z-10 px-3.5 sm:px-6 space-y-1.5 sm:space-y-2.5 my-auto">
+                                <div class="flex items-center justify-between">
+                                    <div class="h-5 sm:h-7 w-36 sm:w-56 signature-strip rounded px-2 sm:px-2.5 flex items-center justify-between shadow-inner">
+                                        <span id="printCardBackNama" class="font-serif text-[8.5px] sm:text-[10px] font-bold text-[#1A0505] capitalize leading-none relative -top-[2px]">-</span>
+                                        <span class="font-mono text-[6px] sm:text-[7px] text-stone-500 italic leading-none relative -top-[2px]">Authorized</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span id="printCardBackId" class="font-mono text-[10px] sm:text-xs font-bold text-yellow-300">ID: IGK-001</span>
+                                    </div>
+                                </div>
+
+                                <div class="bg-black/40 backdrop-blur-sm border border-white/15 rounded-xl p-2 sm:p-2.5 text-[7px] sm:text-[9px] text-stone-200 space-y-0.5 sm:space-y-1">
+                                    <div class="flex items-center justify-between font-semibold text-yellow-200 border-b border-white/10 pb-0.5 sm:pb-1">
+                                        <span>JAM OPERASIONAL:</span>
+                                        <span>Senin - Minggu</span>
+                                    </div>
+                                    <div class="flex justify-between text-stone-300 pt-0.5">
+                                        <span>Weekday: 10.00 - 21.30 WIB</span>
+                                        <span>Weekend: 10.00 - 22.00 WIB</span>
+                                    </div>
+                                    <div class="text-stone-300 pt-0.5 flex justify-between">
+                                        <span>Jl. Kol. Abunjani No. 28, Sipin</span>
+                                        <span class="text-yellow-200">WA: 0821-7971-7946</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="relative z-10 bg-black/50 px-3 sm:px-5 py-1.5 sm:py-2 text-center text-[6.5px] sm:text-[8px] text-stone-400 border-t border-white/10 leading-tight">
+                                <p>Tunjukkan kartu ini saat transaksi di kasir untuk klaim stempel & diskon keanggotaan.</p>
+                                <p class="text-stone-500 mt-0.5">© 2005 - 2026 IGGO Kuliner • Hak Cipta Dilindungi</p>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- SISI BELAKANG (BACK) -->
-                <div class="flex flex-col items-center w-full max-w-[460px]">
-                    <span class="no-print text-xs font-bold text-stone-500 mb-2 uppercase tracking-wider flex items-center gap-1.5">
-                        <span>🔄</span> Sisi Belakang (Back)
-                    </span>
-
-                    <div id="memberCardBack"
-                        class="w-full aspect-[1024/569] rounded-2xl sm:rounded-3xl iggo-card-mesh gold-card-border text-white flex flex-col justify-between relative shadow-card-gold overflow-hidden">
-                        <div class="card-geometric-pattern"></div>
-
-                        <!-- Magnetic Stripe -->
-                        <div class="w-full h-7 sm:h-9 magnetic-stripe mt-2.5 sm:mt-4 relative z-10"></div>
-
-                        <!-- Signature & Outlet Info -->
-                        <div class="relative z-10 px-3.5 sm:px-6 space-y-1.5 sm:space-y-2.5 my-auto">
-                            <!-- Signature Panel -->
-                            <div class="flex items-center justify-between">
-                                <div class="h-5 sm:h-7 w-36 sm:w-56 signature-strip rounded px-2 sm:px-2.5 flex items-center justify-between shadow-inner">
-                                    <span id="printCardBackNama" class="font-serif text-[8.5px] sm:text-[10px] font-bold text-[#1A0505] capitalize leading-none relative -top-[2px]">-</span>
-                                    <span class="font-mono text-[6px] sm:text-[7px] text-stone-500 italic leading-none relative -top-[2px]">Authorized</span>
-                                </div>
-                                <div class="text-right">
-                                    <span id="printCardBackId" class="font-mono text-[10px] sm:text-xs font-bold text-yellow-300">ID: IGK-001</span>
-                                </div>
-                            </div>
-
-                            <!-- Outlet Details Bento -->
-                            <div class="bg-black/40 backdrop-blur-sm border border-white/15 rounded-xl p-2 sm:p-2.5 text-[7px] sm:text-[9px] text-stone-200 space-y-0.5 sm:space-y-1">
-                                <div class="flex items-center justify-between font-semibold text-yellow-200 border-b border-white/10 pb-0.5 sm:pb-1">
-                                    <span>🕒 JAM OPERASIONAL:</span>
-                                    <span>Senin - Minggu</span>
-                                </div>
-                                <div class="flex justify-between text-stone-300 pt-0.5">
-                                    <span>Weekday: 10.00 - 21.30 WIB</span>
-                                    <span>Weekend: 10.00 - 22.00 WIB</span>
-                                </div>
-                                <div class="text-stone-300 pt-0.5 flex justify-between">
-                                    <span>📍 Jl. Kol. Abunjani No. 28, Sipin</span>
-                                    <span class="text-yellow-200">WA: 0821-7971-7946</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Card Back Footnote -->
-                        <div class="relative z-10 bg-black/50 px-3 sm:px-5 py-1.5 sm:py-2 text-center text-[6.5px] sm:text-[8px] text-stone-400 border-t border-white/10 leading-tight">
-                            <p>Tunjukkan kartu ini saat transaksi di kasir untuk klaim stempel & diskon keanggotaan.</p>
-                            <p class="text-stone-500 mt-0.5">© 2005 - 2026 IGGO Kuliner • Hak Cipta Dilindungi</p>
-                        </div>
-                    </div>
+                <!-- ACTION BUTTONS -->
+                <div class="no-print flex flex-wrap justify-center gap-3 pt-4 border-t border-stone-100">
+                    <button onclick="window.print()"
+                        class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-xs transition flex items-center gap-2">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Cetak Kartu (Print / PDF)</span>
+                    </button>
+                    <button onclick="adminDownloadFront()"
+                        class="bg-white hover:bg-amber-50 text-iggo-maroon border border-iggo-gold font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-xs transition flex items-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Unduh Kartu Depan (PNG)</span>
+                    </button>
+                    <button onclick="adminDownloadBack()"
+                        class="bg-white hover:bg-stone-50 text-stone-700 border border-stone-300 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-xs transition flex items-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Unduh Kartu Belakang (PNG)</span>
+                    </button>
                 </div>
+            </section>
 
-            </div>
+        </main>
+    </div>
 
-            <!-- PRINT & DOWNLOAD ACTION BUTTONS -->
-            <div class="no-print flex flex-col sm:flex-row justify-center gap-2 sm:gap-3 pt-4 border-t border-stone-200 max-w-xl mx-auto">
-                <button onclick="window.print()"
-                    class="w-full sm:w-auto bg-gradient-to-r from-iggo-maroon to-iggo-maroonlight hover:brightness-110 text-white font-bold text-xs sm:text-sm px-5 py-3 sm:py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
-                    <span>🖨️</span> Cetak Kartu (Print / PDF)
-                </button>
-                <button onclick="adminDownloadFront()"
-                    class="w-full sm:w-auto bg-white border-2 border-iggo-gold text-iggo-maroon hover:bg-iggo-creambg font-bold text-xs sm:text-sm px-4 py-3 sm:py-3.5 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
-                    <span>📥</span> Unduh Kartu Depan (PNG)
-                </button>
-                <button onclick="adminDownloadBack()"
-                    class="w-full sm:w-auto bg-white border border-iggo-warmborder text-iggo-maroon hover:bg-iggo-creambg font-semibold text-xs sm:text-sm px-4 py-3 sm:py-3.5 rounded-xl transition shadow-sm flex items-center justify-center gap-1.5">
-                    <span>📥</span> Unduh Kartu Belakang (PNG)
-                </button>
-            </div>
-
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="no-print border-t border-iggo-warmborder bg-white py-6 text-center text-xs text-stone-500 mt-12">
-        <p>© 2005 - 2026 IGGO Kuliner • Sistem Manajemen Loyalitas Pelanggan (CRM)</p>
-    </footer>
-
-    <!-- SCRIPT LOGIC ADMIN -->
     <script src="js/toast.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/auth.js"></script>
     <script>
         requireAuth(["admin"]);
-        window.addEventListener("DOMContentLoaded", () => renderAuthNavbar());
+        window.addEventListener("DOMContentLoaded", () => {
+            renderAuthNavbar();
+            if (typeof lucide !== "undefined") lucide.createIcons();
+
+            // Render Chart.js Distribusi Level Member
+            const ctx = document.getElementById("adminLoyaltyChart");
+            if (ctx && typeof Chart !== "undefined") {
+                let silver = 0, gold = 0, platinum = 0;
+                try {
+                    const members = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+                    members.forEach(m => {
+                        const c = Number(m.totalCap || 0);
+                        if (c >= 10) platinum++;
+                        else if (c >= 5) gold++;
+                        else silver++;
+                    });
+                } catch (e) {}
+                new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: ["Silver (0-4 Cap)", "Gold (5-9 Cap)", "Platinum (10 Cap)"],
+                        datasets: [{
+                            label: "Jumlah Member",
+                            data: [silver, gold, platinum],
+                            backgroundColor: ["#78716C", "#D89624", "#6B1414"],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                    }
+                });
+            }
+        });
     </script>
     <script src="js/admin.js?v=1.0"></script>
 </body>

@@ -327,23 +327,31 @@ async function kasirAddStamp() {
 async function kasirResetToSheet() {
     if (!currentKasirMember) return;
     const memberId = currentKasirMember.idMember.toLowerCase();
-    if (confirm("Reset stempel member " + currentKasirMember.nama + " kembali ke data awal spreadsheet?")) {
-        const appsScriptUrl = localStorage.getItem("iggo_apps_script_url");
-        if (appsScriptUrl) {
+    if (confirm("Reset stempel member " + currentKasirMember.nama + " menjadi 0 / 10?")) {
+        try {
+            const membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+            const idx = membersDb.findIndex(m => (m.idMember || "").toLowerCase() === memberId);
+            if (idx !== -1) {
+                membersDb[idx].totalCap = 0;
+                localStorage.setItem("iggo_members_db", JSON.stringify(membersDb));
+            }
+        } catch (e) {}
+
+        if (window.supabaseClient) {
             try {
-                fetch(appsScriptUrl, {
-                    method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain" },
-                    body: JSON.stringify({ id: memberId, action: "reset" })
-                });
-            } catch (e) {}
+                await window.supabaseClient
+                    .from("members")
+                    .update({ total_cap: 0 })
+                    .ilike("id", memberId);
+            } catch (err) {}
         }
 
         localStorage.removeItem("iggo_cap_override_" + memberId);
-        currentCapCount = currentKasirMember.totalCap;
+        currentCapCount = 0;
         renderKasirMember();
-        alert("Data stempel berhasil di-reset ke nilai asli Google Sheets.");
+        if (typeof showToast === "function") {
+            showToast("Stempel berhasil di-reset menjadi 0 / 10.", "success");
+        }
     }
 }
 

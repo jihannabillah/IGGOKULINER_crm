@@ -6,8 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar — IGGO Kuliner</title>
     <link rel="icon" href="assets/logo-iggo.jpg" type="image/jpeg">
+    <link rel="manifest" href="manifest.json">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,10 +22,12 @@
                         iggo: {
                             maroon: '#6B1414',
                             maroondark: '#4A0C0C',
+                            maroonlight: '#8B1E1E',
                             gold: '#C88418',
+                            goldlight: '#F5BE58',
                             cream: '#FAF6F0',
-                            sand: '#EFE6D8',
-                            border: '#DFD2BE',
+                            ivory: '#FDFBF7',
+                            border: '#E2D5C1',
                             dark: '#231815'
                         }
                     },
@@ -35,106 +39,155 @@
             }
         }
     </script>
+    <style>
+        @keyframes kenburns {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.07); }
+            100% { transform: scale(1); }
+        }
+        .animate-kenburns {
+            animation: kenburns 22s ease-in-out infinite;
+        }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #FDFBF7 inset !important;
+            -webkit-text-fill-color: #231815 !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+    </style>
 </head>
 
-<body class="bg-iggo-cream min-h-screen flex items-center justify-center p-4 sm:p-8 font-sans text-iggo-dark"
-    style="background-image: radial-gradient(#DFD2BE 1px, transparent 1px); background-size: 22px 22px;">
+<body class="bg-iggo-cream font-sans text-iggo-dark min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
 
-    <div class="w-full max-w-4xl bg-white rounded-2xl border-2 border-iggo-border shadow-[0_20px_50px_-12px_rgba(74,12,12,0.18)] overflow-hidden grid grid-cols-1 md:grid-cols-12">
+    <!-- LEFT 55%: IMMERSIVE CULINARY VISUAL & MEMBER BENEFITS -->
+    <section class="relative w-full lg:w-[55%] h-64 sm:h-80 lg:h-full overflow-hidden bg-[#23100C] flex-shrink-0">
+        <img src="assets/menu-ayam.jpg" alt="Ayam Goreng Kalasan IGGO Kuliner"
+            class="absolute inset-0 w-full h-full object-cover animate-kenburns">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1A0805]/95 via-[#2A0E09]/45 to-[#1A0805]/60"></div>
 
-        <!-- Left: Real Food Photo & Brand Story -->
-        <div class="md:col-span-5 relative min-h-[240px] md:min-h-[500px] bg-iggo-maroondark">
-            <img src="assets/menu-ayam.jpg" alt="Ayam Goreng Kalasan IGGO Kuliner"
-                class="absolute inset-0 w-full h-full object-cover">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent"></div>
-
-            <div class="relative z-10 h-full p-6 sm:p-8 flex flex-col justify-between text-white">
-                <div class="flex items-center gap-3.5 bg-black/35 backdrop-blur-xs p-3 rounded-2xl border border-white/15">
-                    <img src="assets/logo-iggo.jpg" alt="IGGO" class="w-16 h-16 rounded-full object-cover border-2 border-iggo-gold shadow-md bg-white flex-shrink-0">
+        <div class="relative z-10 h-full p-6 sm:p-10 lg:p-12 flex flex-col justify-between text-white">
+            <!-- Top Glassmorphism Brand Badge -->
+            <div class="flex items-center justify-between">
+                <div class="inline-flex items-center gap-3.5 bg-black/35 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 shadow-lg">
+                    <img src="assets/logo-iggo.jpg" alt="IGGO" class="w-12 h-12 rounded-full object-cover border-2 border-iggo-goldlight bg-white">
                     <div>
-                        <span class="font-serif font-extrabold text-lg tracking-wider text-amber-300 block leading-tight">IGGO KULINER</span>
-                        <span class="text-[11px] text-white/90 font-medium block mt-0.5">Iwan Goreng-Goreng • Sejak 2005</span>
+                        <span class="font-serif font-bold text-base sm:text-lg tracking-wide text-iggo-goldlight block leading-tight">IGGO KULINER</span>
+                        <span class="text-[11px] text-white/85 font-medium block">Sejak 2005 • Jambi</span>
                     </div>
                 </div>
+            </div>
 
-                <div>
-                    <p class="font-serif text-xl sm:text-2xl font-bold leading-snug">
-                        Daftar sekali, kumpulkan cap setiap kali makan di tempat.
-                    </p>
-                    <p class="text-xs text-white/80 mt-2">
-                        Gratis Es Teh Jumbo di cap ke-5 dan Diskon 50% di cap ke-10.
-                    </p>
+            <!-- Bottom Headline & Glassmorphism Member Benefits -->
+            <div class="space-y-4 max-w-xl">
+                <h2 class="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold leading-snug">
+                    Daftar sekali, kumpulkan cap setiap kali makan di tempat.
+                </h2>
+                <div class="hidden sm:flex flex-col gap-2.5 pt-1">
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-4 py-2.5 flex items-center gap-3 text-xs">
+                        <i data-lucide="cup-soda" class="w-4 h-4 text-iggo-goldlight flex-shrink-0"></i>
+                        <span><strong>Cap ke-5:</strong> Gratis Es Teh Jumbo</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-4 py-2.5 flex items-center gap-3 text-xs">
+                        <i data-lucide="crown" class="w-4 h-4 text-iggo-goldlight flex-shrink-0"></i>
+                        <span><strong>Cap ke-10:</strong> Diskon 50% Semua Menu</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-4 py-2.5 flex items-center gap-3 text-xs">
+                        <i data-lucide="smartphone" class="w-4 h-4 text-iggo-goldlight flex-shrink-0"></i>
+                        <span><strong>Kartu Member Digital</strong> — Tanpa Ribet Bawa Kartu Fisik</span>
+                    </div>
                 </div>
             </div>
         </div>
+    </section>
 
-        <!-- Right: Clean Form -->
-        <div class="md:col-span-7 p-7 sm:p-10 flex flex-col justify-center border-t-4 md:border-t-0 md:border-l border-iggo-border bg-gradient-to-b from-white to-iggo-cream/40">
-            <div class="mb-7">
-                <span class="inline-block text-[10px] font-bold uppercase tracking-widest text-iggo-gold bg-iggo-sand/70 px-2.5 py-1 rounded mb-2">
-                    Registrasi Member
-                </span>
-                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-iggo-maroon">Buat Akun Pelanggan</h1>
-                <p class="text-xs text-stone-500 mt-1.5">Lengkapi data di bawah ini untuk mulai menggunakan layanan kami.</p>
+    <!-- RIGHT 45%: WARM ALABASTER FORM AREA -->
+    <section class="relative w-full lg:w-[45%] flex-1 lg:h-full bg-iggo-cream flex items-center justify-center p-6 sm:p-10 lg:p-12 overflow-y-auto">
+        <!-- Subtle Corner Ornament -->
+        <div class="absolute top-0 right-0 w-48 h-48 bg-iggo-maroon/5 rounded-bl-full pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-36 h-36 bg-iggo-gold/5 rounded-tr-full pointer-events-none"></div>
+
+        <div class="relative z-10 w-full max-w-md space-y-6">
+            <!-- Tab Switcher -->
+            <div class="grid grid-cols-2 bg-iggo-ivory p-1 rounded-xl border border-iggo-border shadow-2xs">
+                <a href="login.html" class="text-center py-2.5 rounded-lg text-stone-600 hover:text-iggo-maroon text-xs font-semibold transition">
+                    Masuk
+                </a>
+                <a href="register.html" class="text-center py-2.5 rounded-lg bg-iggo-maroon text-white text-xs font-bold shadow-xs transition">
+                    Daftar Member
+                </a>
             </div>
 
-            <div id="regAlert" class="hidden mb-4 bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-4 py-3 rounded-lg"></div>
-            <div id="regSuccess" class="hidden mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium px-4 py-3 rounded-lg"></div>
+            <div>
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold text-iggo-maroon">Buat Akun Pelanggan</h1>
+                <p class="text-xs text-stone-500 mt-1">Lengkapi data di bawah ini untuk mulai menggunakan layanan kami.</p>
+            </div>
+
+            <div id="regAlert" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-4 py-3 rounded-xl"></div>
+            <div id="regSuccess" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium px-4 py-3 rounded-xl"></div>
 
             <form id="registerForm" class="space-y-4">
                 <div>
                     <label for="regNama" class="block text-xs font-semibold text-stone-700 mb-1.5">Nama Lengkap</label>
-                    <input type="text" id="regNama" required placeholder="Nama lengkap Anda"
-                        class="w-full px-3.5 py-2.5 rounded-lg border border-iggo-border bg-iggo-cream/40 text-sm focus:outline-none focus:border-iggo-maroon focus:bg-white transition">
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="regNama" name="nama" required placeholder="Nama lengkap Anda"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-iggo-border bg-iggo-ivory text-sm focus:outline-none focus:border-iggo-maroon focus:ring-2 focus:ring-iggo-gold/30 transition">
+                    </div>
                 </div>
 
                 <div>
                     <label for="regEmail" class="block text-xs font-semibold text-stone-700 mb-1.5">Email</label>
-                    <input type="email" id="regEmail" required placeholder="nama@email.com"
-                        class="w-full px-3.5 py-2.5 rounded-lg border border-iggo-border bg-iggo-cream/40 text-sm focus:outline-none focus:border-iggo-maroon focus:bg-white transition">
+                    <div class="relative">
+                        <i data-lucide="mail" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="email" id="regEmail" name="email" required placeholder="nama@email.com"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-iggo-border bg-iggo-ivory text-sm focus:outline-none focus:border-iggo-maroon focus:ring-2 focus:ring-iggo-gold/30 transition">
+                    </div>
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="regPassword" class="block text-xs font-semibold text-stone-700">Password (Min. 6 karakter)</label>
-                        <button type="button" onclick="togglePass('regPassword', this)"
-                            class="text-[11px] font-semibold text-iggo-maroon hover:underline">
-                            Tampilkan
+                    <label for="regPassword" class="block text-xs font-semibold text-stone-700 mb-1.5">Password (Min. 6 karakter)</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="regPassword" name="password" required minlength="6" placeholder="••••••••"
+                            class="w-full pl-10 pr-11 py-3 rounded-xl border border-iggo-border bg-iggo-ivory text-sm focus:outline-none focus:border-iggo-maroon focus:ring-2 focus:ring-iggo-gold/30 transition">
+                        <button type="button" onclick="togglePass('regPassword', this)" aria-label="Toggle password"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-iggo-maroon p-1 transition">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
                         </button>
                     </div>
-                    <input type="password" id="regPassword" required minlength="6" placeholder="••••••••"
-                        class="w-full px-3.5 py-2.5 rounded-lg border border-iggo-border bg-iggo-cream/40 text-sm focus:outline-none focus:border-iggo-maroon focus:bg-white transition">
                 </div>
 
                 <button type="submit" id="btnRegSubmit"
-                    class="w-full bg-iggo-maroon hover:bg-iggo-maroondark text-white font-semibold text-sm py-3 rounded-lg transition mt-2">
-                    Daftar
+                    class="w-full bg-gradient-to-r from-iggo-maroondark via-iggo-maroon to-iggo-maroonlight hover:-translate-y-0.5 hover:shadow-lg text-white font-bold text-sm py-3.5 rounded-xl shadow-md transition-all duration-200 flex items-center justify-center gap-2">
+                    <span>Daftar Sekarang</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
             </form>
 
-            <div class="mt-7 pt-5 border-t border-stone-100 text-xs text-stone-500 flex items-center justify-between">
-                <span>Sudah punya akun?</span>
-                <a href="login.html" class="font-bold text-iggo-maroon hover:underline">
-                    Masuk di sini
-                </a>
-            </div>
+            <p class="text-[11px] text-stone-400 text-center pt-2">
+                © 2005 – 2026 IGGO Kuliner • Jl. Kol. Abunjani No. 28, Sipin
+            </p>
         </div>
-    </div>
+    </section>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/auth.js"></script>
     <script>
+        if (typeof lucide !== "undefined") lucide.createIcons();
+
         function togglePass(id, btn) {
             const input = document.getElementById(id);
             if (!input) return;
             if (input.type === "password") {
                 input.type = "text";
-                btn.textContent = "Sembunyikan";
+                btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i>`;
             } else {
                 input.type = "password";
-                btn.textContent = "Tampilkan";
+                btn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i>`;
             }
+            if (typeof lucide !== "undefined") lucide.createIcons();
         }
 
         document.getElementById("registerForm").addEventListener("submit", async (e) => {
@@ -146,7 +199,7 @@
             alertBox.classList.add("hidden");
             successBox.classList.add("hidden");
             btn.disabled = true;
-            btn.textContent = "Mendaftarkan...";
+            btn.innerHTML = `<span class="inline-block animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> <span>Mendaftarkan...</span>`;
 
             const nama = document.getElementById("regNama").value;
             const email = document.getElementById("regEmail").value;
@@ -163,7 +216,8 @@
                 alertBox.textContent = res.message || "Gagal mendaftar.";
                 alertBox.classList.remove("hidden");
                 btn.disabled = false;
-                btn.textContent = "Daftar";
+                btn.innerHTML = `<span>Daftar Sekarang</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+                if (typeof lucide !== "undefined") lucide.createIcons();
             }
         });
     </script>
