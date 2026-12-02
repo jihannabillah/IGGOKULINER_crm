@@ -133,11 +133,20 @@ async function loginUser({ email, password }) {
     };
 
     // Ambil role resmi dari tabel public.profiles
-    const { data: profData } = await window.supabaseClient
+    let { data: profData } = await window.supabaseClient
         .from("profiles")
         .select("id, nama, email, role")
         .eq("id", userId)
-        .single();
+        .maybeSingle();
+
+    if (!profData) {
+        const { data: byEmail } = await window.supabaseClient
+            .from("profiles")
+            .select("id, nama, email, role")
+            .ilike("email", cleanEmail)
+            .maybeSingle();
+        profData = byEmail;
+    }
 
     if (profData && profData.role) {
         profile = profData;
