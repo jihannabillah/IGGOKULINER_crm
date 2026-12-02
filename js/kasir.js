@@ -25,11 +25,20 @@ window.addEventListener("DOMContentLoaded", () => {
 async function loadTotalMembers() {
     const el = document.getElementById("kasirTotalMemberCount");
     if (!el) return;
+    if (window.supabaseClient) {
+        try {
+            const { count, error } = await window.supabaseClient
+                .from("members")
+                .select("*", { count: "exact", head: true });
+            if (!error) {
+                el.textContent = (count || 0) + " Member";
+                return;
+            }
+        } catch (e) {}
+    }
     try {
-        const raw = localStorage.getItem("iggo_users_db");
-        const users = raw ? JSON.parse(raw) : [];
-        const count = users.filter(u => (u.role || "").toLowerCase() === "pelanggan").length;
-        el.textContent = count + " Member";
+        const members = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+        el.textContent = members.length + " Member";
     } catch (e) {
         el.textContent = "0 Member";
     }
@@ -225,12 +234,15 @@ function renderKasirMember() {
     const m = currentKasirMember;
 
     setKasirTxt("kasirMemberId", m.idMember);
+    setKasirTxt("kasirMemberNama", m.nama);
+    setKasirTxt("kasirMemberHp", m.hp);
+    setKasirTxt("kasirMemberDate", m.tanggal);
     setKasirTxt("kasirNama", m.nama);
     setKasirTxt("kasirHp", m.hp);
     setKasirTxt("kasirTanggal", m.tanggal);
     setKasirTxt("kasirCapCount", currentCapCount);
 
-    const statusEl = document.getElementById("kasirMilestoneStatus");
+    const statusEl = document.getElementById("kasirRewardStatus") || document.getElementById("kasirMilestoneStatus");
     if (statusEl) {
         if (currentCapCount >= 10) {
             statusEl.textContent = "👑 Cap 10: DISKON 50% SIAP DIKLAIM!";
