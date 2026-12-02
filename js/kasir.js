@@ -416,11 +416,9 @@ function loadTransactionLog() {
     } catch (e) {
         transactionHistory = [];
     }
-    const tbody = document.getElementById("kasirLogTbody");
-    if (!tbody || transactionHistory.length === 0) return;
-    const emptyNotice = document.getElementById("emptyLogNotice");
-    if (emptyNotice) emptyNotice.remove();
-    tbody.innerHTML = transactionHistory.map(item => renderLogRowHtml(item)).join("");
+    const container = document.getElementById("kasirLogContainer");
+    if (!container || transactionHistory.length === 0) return;
+    container.innerHTML = transactionHistory.map(item => renderLogRowHtml(item)).join("");
     const logCount = document.getElementById("logCount");
     if (logCount) logCount.textContent = transactionHistory.length + " Transaksi";
 }
@@ -428,13 +426,17 @@ function loadTransactionLog() {
 function renderLogRowHtml({ time, id, nama, cap, reward }) {
     const rewardCls = reward.includes("Free") ? "text-amber-700" : reward.includes("DISKON") ? "text-red-700 font-bold" : "text-stone-400";
     return `
-        <tr class="hover:bg-stone-50 transition">
-            <td class="py-2.5 px-3 text-stone-500">${time}</td>
-            <td class="py-2.5 px-3 font-bold text-iggo-maroon">${id}</td>
-            <td class="py-2.5 px-3 font-sans font-semibold">${nama}</td>
-            <td class="py-2.5 px-3"><span class="bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded">${cap} / 10 Cap</span></td>
-            <td class="py-2.5 px-3 font-sans text-xs font-semibold ${rewardCls}">${reward}</td>
-        </tr>
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-50 border border-stone-100 rounded-xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2.5">
+                <span class="text-stone-400 font-mono">${time}</span>
+                <span class="font-bold text-iggo-maroon">${id}</span>
+                <span class="font-semibold text-stone-800">${nama}</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <span class="bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded">${cap} / 10 Cap</span>
+                <span class="text-xs font-semibold ${rewardCls}">${reward}</span>
+            </div>
+        </div>
     `;
 }
 
@@ -446,12 +448,13 @@ function addTransactionToLog(id, nama, cap, reward) {
         localStorage.setItem("iggo_kasir_shift_log", JSON.stringify(transactionHistory));
     } catch (e) {}
 
-    const tbody = document.getElementById("kasirLogTbody");
-    const emptyNotice = document.getElementById("emptyLogNotice");
-    if (emptyNotice) emptyNotice.remove();
-
-    if (tbody) {
-        tbody.insertAdjacentHTML("afterbegin", renderLogRowHtml(entry));
+    const container = document.getElementById("kasirLogContainer");
+    if (container) {
+        if (transactionHistory.length === 1) {
+            container.innerHTML = renderLogRowHtml(entry);
+        } else {
+            container.insertAdjacentHTML("afterbegin", renderLogRowHtml(entry));
+        }
     }
 
     const logCount = document.getElementById("logCount");
