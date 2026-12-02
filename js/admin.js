@@ -63,7 +63,7 @@ async function renderMemberTable() {
 
     const { data, error } = await window.supabaseClient
         .from("members")
-        .select("id, nama, no_hp, alamat, total_cap, created_at")
+        .select("id, nama, no_hp, alamat, instagram, email, total_cap, created_at")
         .order("created_at", { ascending: false });
 
     if (error) {
@@ -77,8 +77,8 @@ async function renderMemberTable() {
         nama: m.nama,
         hp: m.no_hp || "-",
         alamat: m.alamat || "-",
-        ig: "-",
-        email: "-",
+        ig: m.instagram || "-",
+        email: m.email || "-",
         tanggal: (m.created_at || "").split("T")[0] || "-",
         totalCap: m.total_cap || 0
     }));

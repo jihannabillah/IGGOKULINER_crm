@@ -286,6 +286,8 @@ async function submitMemberForm(event) {
                 nama,
                 no_hp: hp,
                 alamat,
+                instagram: ig || "-",
+                email: email || "-",
                 total_cap: 0
             }]);
         } catch (err) {
