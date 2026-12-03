@@ -421,8 +421,8 @@ async function searchMember(silent = false) {
                     nama: data.nama,
                     alamat: data.alamat || "-",
                     hp: data.no_hp || "-",
-                    ig: "-",
-                    email: "-",
+                    ig: data.instagram || "-",
+                    email: data.email || "-",
                     tanggal: (data.created_at || "").split("T")[0] || "-",
                     totalCap: data.total_cap || 0
                 };
