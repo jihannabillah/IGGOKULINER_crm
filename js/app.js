@@ -131,49 +131,90 @@ function initApp() {
 }
 
 async function autoLoadLoggedInMember() {
-    const session = typeof getSession === "function" ? getSession() : null;
-    if (session && window.supabaseClient) {
+    let session = typeof getSession === "function" ? getSession() : null;
+    let authUserId = session ? session.id : null;
+    let authEmail = session ? session.email : null;
+    let authNama = session ? session.nama : null;
+
+    if (window.supabaseClient) {
         const loading = document.getElementById("loadingIndicator");
         if (loading) loading.classList.remove("hidden");
+
         try {
-            const filters = [`user_id.eq.${session.id}`];
-            if (session.email) filters.push(`email.ilike.${session.email}`);
-
-            const { data } = await window.supabaseClient
-                .from("members")
-                .select("*")
-                .or(filters.join(","))
-                .limit(1)
-                .maybeSingle();
-
-            if (loading) loading.classList.add("hidden");
-
-            if (data) {
-                const member = {
-                    idMember: data.id,
-                    nama: data.nama,
-                    alamat: data.alamat || "-",
-                    hp: data.no_hp || "-",
-                    ig: data.instagram || "-",
-                    email: data.email || "-",
-                    tanggal: (data.created_at || "").split("T")[0] || "-",
-                    totalCap: data.total_cap || 0
-                };
-                renderCard(member);
-                const regSection = document.getElementById("daftar");
-                if (regSection) regSection.classList.add("hidden");
-                return;
+            const { data: authData } = await window.supabaseClient.auth.getUser();
+            if (authData && authData.user) {
+                authUserId = authData.user.id || authUserId;
+                authEmail = authData.user.email || authEmail;
+                authNama = (authData.user.user_metadata && authData.user.user_metadata.nama) || authNama;
             }
-        } catch (err) {
+        } catch (e) {}
+
+        if (authUserId || authEmail) {
+            try {
+                let data = null;
+
+                if (authUserId) {
+                    const resById = await window.supabaseClient
+                        .from("members")
+                        .select("*")
+                        .eq("user_id", authUserId)
+                        .limit(1)
+                        .maybeSingle();
+                    if (resById && resById.data) data = resById.data;
+                }
+
+                if (!data && authEmail) {
+                    const resByEmail = await window.supabaseClient
+                        .from("members")
+                        .select("*")
+                        .ilike("email", authEmail.trim())
+                        .limit(1)
+                        .maybeSingle();
+                    if (resByEmail && resByEmail.data) {
+                        data = resByEmail.data;
+                        if (!data.user_id && authUserId) {
+                            await window.supabaseClient
+                                .from("members")
+                                .update({ user_id: authUserId })
+                                .eq("id", data.id);
+                            data.user_id = authUserId;
+                        }
+                    }
+                }
+
+                if (loading) loading.classList.add("hidden");
+
+                if (data) {
+                    const member = {
+                        idMember: data.id,
+                        nama: data.nama,
+                        alamat: data.alamat || "-",
+                        hp: data.no_hp || "-",
+                        ig: data.instagram || "-",
+                        email: data.email || "-",
+                        tanggal: (data.created_at || "").split("T")[0] || "-",
+                        totalCap: data.total_cap || 0
+                    };
+                    renderCard(member);
+                    const regSection = document.getElementById("daftar");
+                    if (regSection) regSection.classList.add("hidden");
+                    return;
+                }
+            } catch (err) {
+                if (loading) loading.classList.add("hidden");
+                console.warn("Gagal memuat data member otomatis:", err);
+            }
+        } else {
             if (loading) loading.classList.add("hidden");
-            console.warn("Gagal memuat data member otomatis:", err);
         }
 
-        // Belum melengkapi profil VIP Member -> pre-fill nama & email dari akun login
+        // Belum melengkapi profil VIP Member -> tampilkan form & pre-fill nama & email
+        const regSection = document.getElementById("daftar");
+        if (regSection) regSection.classList.remove("hidden");
         const regNama = document.getElementById("regNama");
         const regEmail = document.getElementById("regEmail");
-        if (regNama && !regNama.value && session.nama) regNama.value = session.nama;
-        if (regEmail && !regEmail.value && session.email) regEmail.value = session.email;
+        if (regNama && !regNama.value && authNama) regNama.value = authNama;
+        if (regEmail && !regEmail.value && authEmail) regEmail.value = authEmail;
         return;
     }
 
@@ -213,7 +254,8 @@ function checkLocalStorageCache() {
         if (cached) {
             const data = JSON.parse(cached);
             if (data && data.idMember) {
-                document.getElementById("queryInput").value = data.idMember;
+                const qEl = document.getElementById("queryInput");
+                if (qEl) qEl.value = data.idMember;
             }
         }
     } catch (e) {
