@@ -35,13 +35,13 @@ async function loadTodayKasirStats() {
             todayStart.setHours(0, 0, 0, 0);
             const { data, error } = await window.supabaseClient
                 .from("stamp_transactions")
-                .select("action, cap_after")
+                .select("cap_added, cap_after, reward_claimed")
                 .gte("created_at", todayStart.toISOString());
 
             if (!error && Array.isArray(data)) {
-                const stampCount = data.length;
+                const stampCount = data.reduce((sum, r) => sum + Number(r.cap_added || 1), 0);
                 const rewardCount = data.filter(r =>
-                    r.action === "claim_reward" || Number(r.cap_after) === 5 || Number(r.cap_after) === 10
+                    Boolean(r.reward_claimed) || Number(r.cap_after) === 5 || Number(r.cap_after) === 10
                 ).length;
                 if (stampsEl) stampsEl.textContent = stampCount;
                 if (rewardsEl) rewardsEl.textContent = rewardCount;
@@ -370,12 +370,18 @@ async function kasirAddStamp() {
     addTransactionToLog(currentKasirMember.idMember, currentKasirMember.nama, currentCapCount, rewardNotice);
     if (window.supabaseClient) {
         try {
-            await window.supabaseClient.from("stamp_transactions").insert([{
+            const session = typeof getSession === "function" ? getSession() : null;
+            const { error: txErr } = await window.supabaseClient.from("stamp_transactions").insert([{
                 member_id: currentKasirMember.idMember,
-                action: rewardNotice !== "-" ? "claim_reward" : "add_stamp",
-                cap_after: currentCapCount
+                kasir_id: session ? session.id : null,
+                cap_added: 1,
+                cap_after: currentCapCount,
+                reward_claimed: rewardNotice !== "-" ? rewardNotice : null
             }]);
-        } catch (err) {}
+            if (txErr) console.warn("Gagal mencatat ke stamp_transactions:", txErr.message);
+        } catch (err) {
+            console.warn("Error mencatat ke stamp_transactions:", err);
+        }
     }
     loadTodayKasirStats();
 }
@@ -453,17 +459,131 @@ function printKasirReceipt() {
     win.document.close();
 }
 
-function loadTransactionLog() {
+async function loadTransactionLog() {
+    const container = document.getElementById("kasirLogContainer");
+    if (!container) return;
+
+    if (window.supabaseClient) {
+        try {
+            const todayStart = new Date();
+            todayStart.setHours(0, 0, 0, 0);
+            const { data, error } = await window.supabaseClient
+                .from("stamp_transactions")
+                .select("member_id, cap_after, reward_claimed, created_at, members(nama)")
+                .gte("created_at", todayStart.toISOString())
+                .order("created_at", { ascending: false })
+                .limit(50);
+
+            if (!error && Array.isArray(data) && data.length > 0) {
+                transactionHistory = data.map(row => ({
+                    time: new Date(row.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+                    id: row.member_id,
+                    nama: (row.members && row.members.nama) ? row.members.nama : row.member_id,
+                    cap: row.cap_after,
+                    reward: row.reward_claimed || "-"
+                }));
+                container.innerHTML = transactionHistory.map(item => renderLogRowHtml(item)).join("");
+                const logCount = document.getElementById("logCount");
+                if (logCount) logCount.textContent = transactionHistory.length + " Transaksi";
+                return;
+            }
+        } catch (e) {
+            console.warn("Gagal memuat riwayat shift dari Supabase, fallback lokal:", e);
+        }
+    }
+
     try {
         transactionHistory = JSON.parse(localStorage.getItem("iggo_kasir_shift_log") || "[]");
     } catch (e) {
         transactionHistory = [];
     }
-    const container = document.getElementById("kasirLogContainer");
-    if (!container || transactionHistory.length === 0) return;
+    if (transactionHistory.length === 0) return;
     container.innerHTML = transactionHistory.map(item => renderLogRowHtml(item)).join("");
     const logCount = document.getElementById("logCount");
     if (logCount) logCount.textContent = transactionHistory.length + " Transaksi";
+}
+
+// ==============================================================
+// 5. QR CODE SCANNER KAMERA (HTML5-QRCODE)
+// ==============================================================
+let html5QrScanner = null;
+let isQrHandling = false;
+
+function extractMemberIdFromQr(decodedText) {
+    const raw = String(decodedText || "").trim();
+    try {
+        if (raw.startsWith("http://") || raw.startsWith("https://")) {
+            const urlObj = new URL(raw);
+            const paramId = urlObj.searchParams.get("id");
+            if (paramId) return paramId.trim();
+        }
+    } catch (e) {}
+    const igkMatch = raw.match(/(IGK-\d+)/i);
+    if (igkMatch) return igkMatch[1].toUpperCase();
+    return raw;
+}
+
+async function openQrScannerModal() {
+    const modal = document.getElementById("qrScannerModal");
+    const statusEl = document.getElementById("qrScannerStatus");
+    if (!modal) return;
+
+    if (typeof Html5Qrcode === "undefined") {
+        if (typeof showToast === "function") showToast("Library scanner QR belum termuat. Periksa koneksi internet.", "error");
+        else alert("Library scanner QR belum termuat.");
+        return;
+    }
+
+    modal.classList.remove("hidden");
+    if (typeof lucide !== "undefined") lucide.createIcons();
+    if (statusEl) statusEl.textContent = "Membuka kamera...";
+    isQrHandling = false;
+
+    try {
+        html5QrScanner = new Html5Qrcode("qrReaderBox");
+        const onScanSuccess = async (decodedText) => {
+            if (isQrHandling) return;
+            isQrHandling = true;
+            const memberId = extractMemberIdFromQr(decodedText);
+            await closeQrScannerModal();
+
+            const input = document.getElementById("kasirQuery");
+            if (input) input.value = memberId;
+            if (typeof showToast === "function") {
+                showToast(`QR terdeteksi: ${memberId}`, "success");
+            }
+            if (typeof kasirSearchMember === "function") {
+                kasirSearchMember();
+            }
+        };
+
+        const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+        try {
+            await html5QrScanner.start({ facingMode: "environment" }, config, onScanSuccess);
+        } catch (envErr) {
+            await html5QrScanner.start({ facingMode: "user" }, config, onScanSuccess);
+        }
+        if (statusEl) statusEl.textContent = "Kamera aktif • Arahkan ke QR Code kartu member";
+    } catch (err) {
+        console.warn("Gagal membuka kamera QR:", err);
+        if (statusEl) {
+            statusEl.textContent = "Tidak dapat mengakses kamera. Pastikan izin kamera diaktifkan di browser.";
+        }
+    }
+}
+
+async function closeQrScannerModal() {
+    const modal = document.getElementById("qrScannerModal");
+    if (html5QrScanner) {
+        try {
+            if (html5QrScanner.isScanning) {
+                await html5QrScanner.stop();
+            }
+            await html5QrScanner.clear();
+        } catch (e) {}
+        html5QrScanner = null;
+    }
+    if (modal) modal.classList.add("hidden");
 }
 
 function renderLogRowHtml({ time, id, nama, cap, reward }) {

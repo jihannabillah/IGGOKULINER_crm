@@ -855,6 +855,17 @@
                     </div>
                 </div>
 
+                <!-- BAGIAN 4: RIWAYAT STEMPEL & KUNJUNGAN (REALTIME SUPABASE) -->
+                <div class="no-print border-t border-iggo-warmborder pt-6 sm:pt-8">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-xs font-bold text-iggo-maroon uppercase tracking-wider">Riwayat Stempel &amp; Kunjungan</h4>
+                        <span class="text-[10px] text-stone-400">Otomatis tercatat saat transaksi</span>
+                    </div>
+                    <div id="memberStampHistoryList" class="space-y-2 text-xs text-stone-500">
+                        <p class="text-center py-4 text-stone-400 italic bg-white rounded-xl border border-iggo-warmborder">Memuat riwayat kunjungan...</p>
+                    </div>
+                </div>
+
             </div>
         </div>
     </section>
@@ -923,7 +934,7 @@
         requireAuth(["pelanggan"]);
         window.addEventListener("DOMContentLoaded", () => renderAuthNavbar());
     </script>
-    <script src="js/app.js?v=3.0"></script>
+    <script src="js/app.js?v=3.1"></script>
 </body>
 
 </html>

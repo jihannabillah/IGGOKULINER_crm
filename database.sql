@@ -14,11 +14,13 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 
 -- 2. Tabel Members (Data Kartu Member & Stempel Loyalitas)
 CREATE TABLE IF NOT EXISTS public.members (
-    id TEXT PRIMARY KEY, -- Contoh: JNH-001
+    id TEXT PRIMARY KEY, -- Contoh: IGK-001
     user_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
     nama TEXT NOT NULL,
     no_hp TEXT,
     alamat TEXT,
+    instagram TEXT,
+    email TEXT,
     total_cap INTEGER NOT NULL DEFAULT 0 CHECK (total_cap >= 0 AND total_cap <= 10),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -50,21 +52,39 @@ CREATE POLICY "User dapat update profil sendiri"
     TO authenticated
     USING (auth.uid() = id);
 
-CREATE POLICY "Members dapat dibaca publik untuk scan QR"
+CREATE POLICY "Admin dapat menghapus akun kasir"
+    ON public.profiles FOR DELETE
+    TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.profiles
+            WHERE id = auth.uid() AND role = 'admin'
+        )
+    );
+
+CREATE POLICY "Members dibaca pemilik sendiri atau Kasir & Admin"
     ON public.members FOR SELECT
-    TO anon, authenticated
-    USING (true);
+    TO authenticated
+    USING (
+        auth.uid() = user_id
+        OR lower(COALESCE(email, '')) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+        OR EXISTS (
+            SELECT 1 FROM public.profiles
+            WHERE id = auth.uid() AND role IN ('kasir', 'admin')
+        )
+    );
 
 CREATE POLICY "Pelanggan terautentikasi dapat mendaftar member baru"
     ON public.members FOR INSERT
     TO authenticated
     WITH CHECK (true);
 
-CREATE POLICY "Hanya Kasir & Admin dapat mengubah atau menghapus members"
+CREATE POLICY "Kasir, Admin, atau pemilik sinkron user_id dapat update members"
     ON public.members FOR UPDATE
     TO authenticated
     USING (
-        EXISTS (
+        lower(COALESCE(email, '')) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+        OR EXISTS (
             SELECT 1 FROM public.profiles
             WHERE id = auth.uid() AND role IN ('kasir', 'admin')
         )
@@ -93,6 +113,20 @@ CREATE POLICY "Hanya Kasir & Admin dapat mencatat transaksi stempel"
         EXISTS (
             SELECT 1 FROM public.profiles
             WHERE id = auth.uid() AND role IN ('kasir', 'admin')
+        )
+    );
+
+CREATE POLICY "Pelanggan dapat melihat riwayat stempel miliknya sendiri"
+    ON public.stamp_transactions FOR SELECT
+    TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.members m
+            WHERE m.id = stamp_transactions.member_id
+              AND (
+                  m.user_id = auth.uid()
+                  OR lower(COALESCE(m.email, '')) = lower(COALESCE(auth.jwt() ->> 'email', ''))
+              )
         )
     );
 
@@ -126,5 +160,19 @@ BEGIN
     FROM public.members m
     WHERE lower(m.id) = lower(p_member_id)
     LIMIT 1;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- 7. RPC Aman untuk Mendapatkan Nomor Urut IGK Berikutnya (Tanpa Membuka Data Member Lain)
+CREATE OR REPLACE FUNCTION public.get_next_member_number()
+RETURNS INTEGER AS $$
+DECLARE
+    max_num INTEGER;
+BEGIN
+    SELECT COALESCE(MAX(CAST(SUBSTRING(id FROM '([0-9]+)$') AS INTEGER)), 0)
+    INTO max_num
+    FROM public.members
+    WHERE id ~* '^IGK-[0-9]+$';
+    RETURN max_num + 1;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;

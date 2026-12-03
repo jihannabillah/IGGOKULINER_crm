@@ -10,6 +10,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -182,9 +183,14 @@
                         class="flex-1 text-sm px-4 py-3.5 bg-stone-50 border border-stone-300 rounded-xl focus:outline-none focus:border-iggo-maroon font-medium font-mono"
                         onkeypress="if(event.key==='Enter') kasirSearchMember()">
                     <button onclick="kasirSearchMember()"
-                        class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold px-7 py-3.5 rounded-xl text-sm transition shadow-xs flex items-center justify-center gap-2">
+                        class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold px-6 py-3.5 rounded-xl text-sm transition shadow-xs flex items-center justify-center gap-2">
                         <i data-lucide="search" class="w-4 h-4"></i>
                         <span>Cari Member</span>
+                    </button>
+                    <button type="button" onclick="openQrScannerModal()"
+                        class="bg-amber-600 hover:bg-amber-700 text-white font-bold px-5 py-3.5 rounded-xl text-sm transition shadow-xs flex items-center justify-center gap-2">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        <span>Scan QR</span>
                     </button>
                 </div>
             </section>
@@ -265,6 +271,28 @@
         </main>
     </div>
 
+    <!-- QR SCANNER CAMERA MODAL -->
+    <div id="qrScannerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl border-2 border-iggo-gold space-y-4">
+            <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="qr-code" class="w-5 h-5 text-iggo-maroon"></i>
+                    <h3 class="font-serif text-base font-bold text-iggo-maroon">Scan QR Kartu Member</h3>
+                </div>
+                <button type="button" onclick="closeQrScannerModal()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-stone-500">Arahkan kamera ke QR Code pada Kartu Member Digital atau fisik pelanggan.</p>
+            <div id="qrReaderBox" class="w-full rounded-2xl overflow-hidden bg-stone-900 min-h-[260px]"></div>
+            <p id="qrScannerStatus" class="text-[11px] text-center text-stone-500 font-medium">Menyiapkan kamera...</p>
+            <button type="button" onclick="closeQrScannerModal()"
+                class="w-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold py-2.5 rounded-xl transition text-xs">
+                Tutup Kamera
+            </button>
+        </div>
+    </div>
+
     <!-- REWARD NOTIFICATION MODAL -->
     <div id="kasirRewardModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-2 border-iggo-gold space-y-4">
@@ -302,7 +330,7 @@
         window.addEventListener("online", updateKasirSignal);
         window.addEventListener("offline", updateKasirSignal);
     </script>
-    <script src="js/kasir.js?v=2.0"></script>
+    <script src="js/kasir.js?v=2.1"></script>
 </body>
 
 </html>

@@ -418,6 +418,13 @@ async function submitMemberForm(event) {
     // Jika Supabase aktif, cek duplikasi & nomor urut terakhir langsung dari database
     if (window.supabaseClient) {
         try {
+            const { data: rpcNext, error: rpcErr } = await window.supabaseClient.rpc("get_next_member_number");
+            if (!rpcErr && Number.isInteger(rpcNext) && rpcNext > 0) {
+                nextNum = Math.max(nextNum, rpcNext);
+            }
+        } catch (e) {}
+
+        try {
             const { data: existingRows, error: fetchErr } = await window.supabaseClient
                 .from("members")
                 .select("id, no_hp, email");
@@ -904,6 +911,61 @@ function renderCard(m) {
     setElText("viewIg", m.ig.startsWith("@") ? m.ig : (m.ig !== "-" ? "@" + m.ig : "-"));
     setElText("viewEmail", m.email);
     setElText("viewTanggal", "Terdaftar: " + m.tanggal);
+
+    // --- BAGIAN 4: RIWAYAT STEMPEL & KUNJUNGAN ---
+    loadMemberStampHistory(m.idMember);
+}
+
+async function loadMemberStampHistory(memberId) {
+    const container = document.getElementById("memberStampHistoryList");
+    if (!container || !memberId) return;
+
+    if (!window.supabaseClient) {
+        container.innerHTML = `<p class="text-center py-4 text-stone-400 italic bg-white rounded-xl border border-iggo-warmborder">Riwayat transaksi tersedia saat terhubung ke server.</p>`;
+        return;
+    }
+
+    try {
+        const { data, error } = await window.supabaseClient
+            .from("stamp_transactions")
+            .select("cap_added, cap_after, reward_claimed, created_at")
+            .ilike("member_id", memberId)
+            .order("created_at", { ascending: false })
+            .limit(20);
+
+        if (error) {
+            container.innerHTML = `<p class="text-center py-4 text-stone-400 italic bg-white rounded-xl border border-iggo-warmborder">Belum dapat memuat riwayat kunjungan.</p>`;
+            return;
+        }
+
+        if (!data || data.length === 0) {
+            container.innerHTML = `<p class="text-center py-4 text-stone-400 italic bg-white rounded-xl border border-iggo-warmborder">Belum ada riwayat penambahan stempel. Tunjukkan Kartu Member Anda di kasir saat berkunjung!</p>`;
+            return;
+        }
+
+        container.innerHTML = data.map(row => {
+            const dt = new Date(row.created_at);
+            const tglStr = dt.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+            const jamStr = dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+            const badge = row.reward_claimed
+                ? `<span class="bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2.5 py-0.5 rounded-full text-[10px]">🎁 ${row.reward_claimed}</span>`
+                : `<span class="bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-0.5 rounded-full text-[10px]">+${row.cap_added || 1} Cap</span>`;
+            return `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-iggo-warmborder rounded-xl px-4 py-3">
+                    <div>
+                        <span class="font-bold text-stone-800">${tglStr}</span>
+                        <span class="text-stone-400 font-mono ml-1.5">${jamStr} WIB</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-stone-100 text-stone-700 font-bold px-2 py-0.5 rounded text-[10px]">Total: ${row.cap_after} / 10 Cap</span>
+                        ${badge}
+                    </div>
+                </div>
+            `;
+        }).join("");
+    } catch (err) {
+        container.innerHTML = `<p class="text-center py-4 text-stone-400 italic bg-white rounded-xl border border-iggo-warmborder">Gagal memuat riwayat kunjungan.</p>`;
+    }
 }
 
 // ==============================================================
