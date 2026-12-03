@@ -231,6 +231,17 @@ async function autoLoadLoggedInMember() {
     }
 
     checkLocalStorageCache();
+    const portalContent = document.getElementById("portalContent");
+    if (portalContent && portalContent.classList.contains("hidden")) {
+        const searchBox = document.getElementById("portalSearchBox");
+        if (searchBox && !document.getElementById("memberEmptyNotice")) {
+            searchBox.insertAdjacentHTML("beforeend", `
+                <div id="memberEmptyNotice" class="mt-4 max-w-xl mx-auto bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-xs text-center">
+                    Akun Anda belum terhubung dengan Kartu Member VIP. Silakan lengkapi formulir <strong>Daftar VIP Member</strong> di atas atau hubungi kasir.
+                </div>
+            `);
+        }
+    }
 }
 
 // ==============================================================
