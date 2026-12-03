@@ -160,6 +160,7 @@ async function autoLoadLoggedInMember() {
                         .eq("user_id", authUserId)
                         .limit(1)
                         .maybeSingle();
+                    if (resById && resById.error) console.warn("Supabase members by user_id error:", resById.error);
                     if (resById && resById.data) data = resById.data;
                 }
 
@@ -170,6 +171,7 @@ async function autoLoadLoggedInMember() {
                         .ilike("email", authEmail.trim())
                         .limit(1)
                         .maybeSingle();
+                    if (resByEmail && resByEmail.error) console.warn("Supabase members by email error:", resByEmail.error);
                     if (resByEmail && resByEmail.data) {
                         data = resByEmail.data;
                         if (!data.user_id && authUserId) {
@@ -208,7 +210,15 @@ async function autoLoadLoggedInMember() {
             if (loading) loading.classList.add("hidden");
         }
 
-        // Belum melengkapi profil VIP Member -> tampilkan form & pre-fill nama & email
+        // Belum melengkapi profil VIP Member -> tampilkan info & form pre-fill nama & email
+        const searchBox = document.getElementById("portalSearchBox");
+        if (searchBox && !document.getElementById("memberEmptyNotice")) {
+            searchBox.insertAdjacentHTML("beforeend", `
+                <div id="memberEmptyNotice" class="mt-4 max-w-xl mx-auto bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-xs text-center">
+                    Akun Anda (<strong>${authEmail || authNama || "Pelanggan"}</strong>) belum terhubung dengan Kartu Member VIP. Silakan lengkapi formulir <strong>Daftar VIP Member</strong> di atas atau hubungi kasir.
+                </div>
+            `);
+        }
         const regSection = document.getElementById("daftar");
         if (regSection) regSection.classList.remove("hidden");
         const regNama = document.getElementById("regNama");
