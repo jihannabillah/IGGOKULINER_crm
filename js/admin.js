@@ -137,12 +137,12 @@ function printMemberFromTable(idMember) {
 }
 
 let memberCurrentPage = 1;
-let memberPageSize = 10;
+let memberPageSize = 5;
 let currentFilteredMembers = [];
 
 function changeMemberPageSize() {
     const sel = document.getElementById("memberPageSize");
-    memberPageSize = sel ? parseInt(sel.value, 10) || 10 : 10;
+    memberPageSize = sel ? parseInt(sel.value, 10) || 5 : 5;
     memberCurrentPage = 1;
     displayMemberRows(currentFilteredMembers);
 }
