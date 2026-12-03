@@ -226,8 +226,12 @@ async function submitMemberForm(event) {
     const email = document.getElementById("regEmail") ? document.getElementById("regEmail").value.trim() : "";
     const tgl = document.getElementById("regTanggal") ? document.getElementById("regTanggal").value.trim() : "";
 
-    if (!nama || !alamat || !hp || !email || !tgl) {
-        alert("Harap lengkapi semua bidang pendaftaran bertanda bintang (*).");
+    if (!nama || !alamat || !hp || !ig || !email || !tgl) {
+        if (typeof showToast === "function") {
+            showToast("Harap lengkapi semua bidang pendaftaran bertanda bintang (*).", "error");
+        } else {
+            alert("Harap lengkapi semua bidang pendaftaran bertanda bintang (*).");
+        }
         if (btn) {
             btn.disabled = false;
             btn.innerHTML = origBtnHtml;
