@@ -132,6 +132,30 @@ function initApp() {
     }
 }
 
+function applyMemberUiState(isRegistered) {
+    const portalContent = document.getElementById("portalContent");
+    const regSection = document.getElementById("daftar");
+    const navDaftar = document.getElementById("navDaftarBtn");
+    const heroDaftar = document.getElementById("heroDaftarBtn");
+    const loading = document.getElementById("loadingIndicator");
+    const emptyNotice = document.getElementById("memberEmptyNotice");
+
+    if (loading) loading.classList.add("hidden");
+
+    if (isRegistered) {
+        if (portalContent) portalContent.classList.remove("hidden");
+        if (regSection) regSection.classList.add("hidden");
+        if (navDaftar) navDaftar.classList.add("hidden");
+        if (heroDaftar) heroDaftar.classList.add("hidden");
+        if (emptyNotice) emptyNotice.remove();
+    } else {
+        if (portalContent) portalContent.classList.add("hidden");
+        if (regSection) regSection.classList.remove("hidden");
+        if (navDaftar) navDaftar.classList.remove("hidden");
+        if (heroDaftar) heroDaftar.classList.remove("hidden");
+    }
+}
+
 async function autoLoadLoggedInMember() {
     let session = typeof getSession === "function" ? getSession() : null;
     let authUserId = session ? session.id : null;
@@ -151,9 +175,10 @@ async function autoLoadLoggedInMember() {
             }
         } catch (e) {}
 
-        if (authUserId || authEmail) {
+        if (authUserId || authEmail || authNama) {
             try {
                 let data = null;
+                let lastError = null;
 
                 if (authUserId) {
                     const resById = await window.supabaseClient
@@ -162,7 +187,7 @@ async function autoLoadLoggedInMember() {
                         .eq("user_id", authUserId)
                         .limit(1)
                         .maybeSingle();
-                    if (resById && resById.error) console.warn("Supabase members by user_id error:", resById.error);
+                    if (resById && resById.error) lastError = resById.error;
                     if (resById && resById.data) data = resById.data;
                 }
 
@@ -173,7 +198,7 @@ async function autoLoadLoggedInMember() {
                         .ilike("email", authEmail.trim())
                         .limit(1)
                         .maybeSingle();
-                    if (resByEmail && resByEmail.error) console.warn("Supabase members by email error:", resByEmail.error);
+                    if (resByEmail && resByEmail.error) lastError = resByEmail.error;
                     if (resByEmail && resByEmail.data) {
                         data = resByEmail.data;
                         if (!data.user_id && authUserId) {
@@ -193,11 +218,9 @@ async function autoLoadLoggedInMember() {
                         .ilike("nama", authNama.trim())
                         .limit(1)
                         .maybeSingle();
-                    if (resByNama && resByNama.error) console.warn("Supabase members by nama error:", resByNama.error);
+                    if (resByNama && resByNama.error) lastError = resByNama.error;
                     if (resByNama && resByNama.data) data = resByNama.data;
                 }
-
-                if (loading) loading.classList.add("hidden");
 
                 if (data) {
                     const member = {
@@ -210,43 +233,51 @@ async function autoLoadLoggedInMember() {
                         tanggal: (data.created_at || "").split("T")[0] || "-",
                         totalCap: data.total_cap || 0
                     };
+                    currentMemberData = member;
+                    simulatedStampCount = null;
+                    saveToLocalStorage(member);
                     renderCard(member);
-                    const regSection = document.getElementById("daftar");
-                    if (regSection) regSection.classList.add("hidden");
-                    const heroDaftar = document.getElementById("heroDaftarBtn");
-                    if (heroDaftar) heroDaftar.classList.add("hidden");
+                    applyMemberUiState(true);
+                    return;
+                }
+
+                if (lastError) {
+                    const searchBox = document.getElementById("portalSearchBox");
+                    if (searchBox && !document.getElementById("memberEmptyNotice")) {
+                        searchBox.insertAdjacentHTML("beforeend", `
+                            <div id="memberEmptyNotice" class="mt-4 max-w-xl mx-auto bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 text-xs text-center">
+                                Gagal memuat data member dari database: <strong>${lastError.message}</strong>
+                            </div>
+                        `);
+                    }
+                    applyMemberUiState(false);
                     return;
                 }
             } catch (err) {
-                if (!data && authNama) {
-                    const resByNama = await window.supabaseClient
-                        .from("members")
-                        .select("*")
-                        .ilike("nama", authNama.trim())
-                        .limit(1)
-                        .maybeSingle();
-                    if (resByNama && resByNama.error) console.warn("Supabase members by nama error:", resByNama.error);
-                    if (resByNama && resByNama.data) data = resByNama.data;
-                }
-
-                if (loading) loading.classList.add("hidden");
                 console.warn("Gagal memuat data member otomatis:", err);
+                const searchBox = document.getElementById("portalSearchBox");
+                if (searchBox && !document.getElementById("memberEmptyNotice")) {
+                    searchBox.insertAdjacentHTML("beforeend", `
+                        <div id="memberEmptyNotice" class="mt-4 max-w-xl mx-auto bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 text-xs text-center">
+                            Terjadi kesalahan saat memuat kartu member: <strong>${err && err.message ? err.message : err}</strong>
+                        </div>
+                    `);
+                }
+                applyMemberUiState(false);
+                return;
             }
-        } else {
-            if (loading) loading.classList.add("hidden");
         }
 
-        // Belum melengkapi profil VIP Member -> tampilkan info & form pre-fill nama & email
+        // Belum melengkapi profil VIP Member -> tampilkan form pendaftaran & pre-fill nama & email
+        applyMemberUiState(false);
         const searchBox = document.getElementById("portalSearchBox");
         if (searchBox && !document.getElementById("memberEmptyNotice")) {
             searchBox.insertAdjacentHTML("beforeend", `
                 <div id="memberEmptyNotice" class="mt-4 max-w-xl mx-auto bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-xs text-center">
-                    Akun Anda (<strong>${authEmail || authNama || "Pelanggan"}</strong>) belum terhubung dengan Kartu Member VIP. Silakan lengkapi formulir <strong>Daftar VIP Member</strong> di atas atau hubungi kasir.
+                    Anda belum terdaftar sebagai <strong>Member VIP</strong>. Silakan lengkapi formulir <strong>Daftar VIP Member</strong> di atas untuk langsung menerbitkan Kartu Member Digital Anda.
                 </div>
             `);
         }
-        const regSection = document.getElementById("daftar");
-        if (regSection) regSection.classList.remove("hidden");
         const regNama = document.getElementById("regNama");
         const regEmail = document.getElementById("regEmail");
         if (regNama && !regNama.value && authNama) regNama.value = authNama;
@@ -256,15 +287,10 @@ async function autoLoadLoggedInMember() {
 
     checkLocalStorageCache();
     const portalContent = document.getElementById("portalContent");
-    if (portalContent && portalContent.classList.contains("hidden")) {
-        const searchBox = document.getElementById("portalSearchBox");
-        if (searchBox && !document.getElementById("memberEmptyNotice")) {
-            searchBox.insertAdjacentHTML("beforeend", `
-                <div id="memberEmptyNotice" class="mt-4 max-w-xl mx-auto bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-4 text-xs text-center">
-                    Akun Anda belum terhubung dengan Kartu Member VIP. Silakan lengkapi formulir <strong>Daftar VIP Member</strong> di atas atau hubungi kasir.
-                </div>
-            `);
-        }
+    if (portalContent && !portalContent.classList.contains("hidden")) {
+        applyMemberUiState(true);
+    } else {
+        applyMemberUiState(false);
     }
 }
 
@@ -506,9 +532,7 @@ async function submitMemberForm(event) {
     simulatedStampCount = null;
     saveToLocalStorage(newMember);
     renderCard(newMember);
-
-    const content = document.getElementById("portalContent");
-    if (content) content.classList.remove("hidden");
+    applyMemberUiState(true);
 
     const queryInput = document.getElementById("queryInput");
     if (queryInput) queryInput.value = newIdMember;
@@ -732,6 +756,9 @@ function saveToLocalStorage(data) {
 // 6. RENDER DUA KARTU: KARTU MEMBER CETAK & LOYALTY CARD 10 CAP
 // ==============================================================
 function renderCard(m) {
+    currentMemberData = m;
+    const portalContent = document.getElementById("portalContent");
+    if (portalContent) portalContent.classList.remove("hidden");
     const effectiveCap = simulatedStampCount !== null ? simulatedStampCount : m.totalCap;
 
     // --- BAGIAN 1: KARTU MEMBER CETAK (MODERN LUXURY VIP CARD) ---
