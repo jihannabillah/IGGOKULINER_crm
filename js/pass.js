@@ -38,17 +38,39 @@ async function loadMemberPass() {
         renderPassData(cached);
     }
 
-    // 2. Cari data terbaru dari iggo_members_db (LocalStorage) atau Supabase
+    // 2. Cari data terbaru dari Supabase RPC publik (aman tanpa bocorkan biodata sensitif)
     let liveMember = null;
-    try {
-        const membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
-        liveMember = membersDb.find(m =>
-            (m.idMember || "").toLowerCase() === memberId.toLowerCase() ||
-            (m.hp || "").toLowerCase() === memberId.toLowerCase() ||
-            (m.email || "").toLowerCase() === memberId.toLowerCase()
-        ) || null;
-    } catch (e) {
-        liveMember = null;
+    if (window.supabaseClient) {
+        try {
+            const { data, error } = await window.supabaseClient
+                .rpc("get_public_pass", { p_member_id: memberId });
+
+            const row = Array.isArray(data) ? data[0] : data;
+            if (!error && row && row.id) {
+                liveMember = {
+                    idMember: row.id,
+                    nama: row.nama,
+                    tanggal: row.created_at ? String(row.created_at).split("T")[0] : (cached && cached.tanggal ? cached.tanggal : "-"),
+                    totalCap: Number(row.total_cap || 0)
+                };
+            }
+        } catch (err) {
+            console.warn("Supabase get_public_pass fallback ke lokal:", err);
+        }
+    }
+
+    // Fallback ke LocalStorage perangkat ini jika Supabase tidak mengembalikan data
+    if (!liveMember) {
+        try {
+            const membersDb = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
+            liveMember = membersDb.find(m =>
+                (m.idMember || "").toLowerCase() === memberId.toLowerCase() ||
+                (m.hp || "").toLowerCase() === memberId.toLowerCase() ||
+                (m.email || "").toLowerCase() === memberId.toLowerCase()
+            ) || null;
+        } catch (e) {
+            liveMember = null;
+        }
     }
 
     if (liveMember) {

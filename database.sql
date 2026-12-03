@@ -151,17 +151,19 @@ CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
     FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
--- 6. RPC Aman untuk Scan QR Publik (Hanya mengembalikan id, nama, total_cap tanpa no_hp/alamat)
+-- 6. RPC Aman untuk Scan QR Publik (Hanya mengembalikan id, nama, total_cap, created_at tanpa no_hp/alamat/email)
 CREATE OR REPLACE FUNCTION public.get_public_pass(p_member_id TEXT)
-RETURNS TABLE (id TEXT, nama TEXT, total_cap INTEGER) AS $$
+RETURNS TABLE (id TEXT, nama TEXT, total_cap INTEGER, created_at TIMESTAMPTZ) AS $$
 BEGIN
     RETURN QUERY
-    SELECT m.id, m.nama, m.total_cap
+    SELECT m.id, m.nama, m.total_cap, m.created_at
     FROM public.members m
     WHERE lower(m.id) = lower(p_member_id)
     LIMIT 1;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
+
+GRANT EXECUTE ON FUNCTION public.get_public_pass(TEXT) TO anon, authenticated;
 
 -- 7. RPC Aman untuk Mendapatkan Nomor Urut IGK Berikutnya (Tanpa Membuka Data Member Lain)
 CREATE OR REPLACE FUNCTION public.get_next_member_number()
