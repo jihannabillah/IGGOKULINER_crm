@@ -5,14 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk — IGGO Kuliner</title>
-    <link rel="icon" href="assets/logo-iggo.jpg" type="image/jpeg">
+    <link rel="icon" href="assets/favicon-iggo.png" type="image/png">
     <link rel="manifest" href="manifest.json">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -41,13 +43,23 @@
     </script>
     <style>
         @keyframes kenburns {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.07); }
-            100% { transform: scale(1); }
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.07);
+            }
+
+            100% {
+                transform: scale(1);
+            }
         }
+
         .animate-kenburns {
             animation: kenburns 22s ease-in-out infinite;
         }
+
         input:-webkit-autofill,
         input:-webkit-autofill:hover,
         input:-webkit-autofill:focus {
@@ -58,7 +70,8 @@
     </style>
 </head>
 
-<body class="bg-iggo-cream font-sans text-iggo-dark min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
+<body
+    class="bg-iggo-cream font-sans text-iggo-dark min-h-screen lg:h-screen lg:overflow-hidden flex flex-col lg:flex-row">
 
     <!-- LEFT 55%: IMMERSIVE CULINARY VISUAL -->
     <section class="relative w-full lg:w-[55%] h-64 sm:h-80 lg:h-full overflow-hidden bg-[#23100C] flex-shrink-0">
@@ -69,10 +82,14 @@
         <div class="relative z-10 h-full p-6 sm:p-10 lg:p-12 flex flex-col justify-between text-white">
             <!-- Top Glassmorphism Brand Badge -->
             <div class="flex items-center justify-between">
-                <div class="inline-flex items-center gap-3.5 bg-black/35 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 shadow-lg">
-                    <img src="assets/logo-iggo.jpg" alt="IGGO" class="w-12 h-12 rounded-full object-cover border-2 border-iggo-goldlight bg-white">
+                <div
+                    class="inline-flex items-center gap-3.5 bg-black/35 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/15 shadow-lg">
+                    <img src="assets/logo-iggo.jpg" alt="IGGO"
+                        class="w-12 h-12 rounded-full object-cover border-2 border-iggo-goldlight bg-white">
                     <div>
-                        <span class="font-serif font-bold text-base sm:text-lg tracking-wide text-iggo-goldlight block leading-tight">IGGO KULINER</span>
+                        <span
+                            class="font-serif font-bold text-base sm:text-lg tracking-wide text-iggo-goldlight block leading-tight">IGGO
+                            KULINER</span>
                         <span class="text-[11px] text-white/85 font-medium block">Sejak 2005 • Jambi</span>
                     </div>
                 </div>
@@ -84,11 +101,13 @@
                     Rasa otentik dapur keluarga, kini dengan kartu member digital.
                 </h2>
                 <div class="hidden sm:grid grid-cols-2 gap-3 pt-1">
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs">
+                    <div
+                        class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs">
                         <i data-lucide="cup-soda" class="w-4 h-4 text-iggo-goldlight flex-shrink-0"></i>
                         <span><strong>Cap ke-5:</strong> Gratis Es Teh Jumbo</span>
                     </div>
-                    <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs">
+                    <div
+                        class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs">
                         <i data-lucide="crown" class="w-4 h-4 text-iggo-goldlight flex-shrink-0"></i>
                         <span><strong>Cap ke-10:</strong> Diskon 50% Semua Menu</span>
                     </div>
@@ -98,7 +117,8 @@
     </section>
 
     <!-- RIGHT 45%: WARM ALABASTER FORM AREA -->
-    <section class="relative w-full lg:w-[45%] flex-1 lg:h-full bg-iggo-cream flex items-center justify-center p-6 sm:p-10 lg:p-12 overflow-y-auto">
+    <section
+        class="relative w-full lg:w-[45%] flex-1 lg:h-full bg-iggo-cream flex items-center justify-center p-6 sm:p-10 lg:p-12 overflow-y-auto">
         <!-- Subtle Corner Ornament -->
         <div class="absolute top-0 right-0 w-48 h-48 bg-iggo-maroon/5 rounded-bl-full pointer-events-none"></div>
         <div class="absolute bottom-0 left-0 w-36 h-36 bg-iggo-gold/5 rounded-tr-full pointer-events-none"></div>
@@ -106,10 +126,12 @@
         <div class="relative z-10 w-full max-w-md space-y-6">
             <!-- Tab Switcher -->
             <div class="grid grid-cols-2 bg-iggo-ivory p-1 rounded-xl border border-iggo-border shadow-2xs">
-                <a href="login.html" class="text-center py-2.5 rounded-lg bg-iggo-maroon text-white text-xs font-bold shadow-xs transition">
+                <a href="login.html"
+                    class="text-center py-2.5 rounded-lg bg-iggo-maroon text-white text-xs font-bold shadow-xs transition">
                     Masuk
                 </a>
-                <a href="register.html" class="text-center py-2.5 rounded-lg text-stone-600 hover:text-iggo-maroon text-xs font-semibold transition">
+                <a href="register.html"
+                    class="text-center py-2.5 rounded-lg text-stone-600 hover:text-iggo-maroon text-xs font-semibold transition">
                     Daftar Member
                 </a>
             </div>
@@ -119,22 +141,27 @@
                 <p class="text-xs text-stone-500 mt-1">Masuk menggunakan email dan password yang terdaftar.</p>
             </div>
 
-            <div id="loginAlert" class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-4 py-3 rounded-xl"></div>
+            <div id="loginAlert"
+                class="hidden bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-4 py-3 rounded-xl">
+            </div>
 
             <form id="loginForm" class="space-y-4">
                 <div>
                     <label for="loginEmail" class="block text-xs font-semibold text-stone-700 mb-1.5">Email</label>
                     <div class="relative">
-                        <i data-lucide="mail" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <i data-lucide="mail"
+                            class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="email" id="loginEmail" name="email" required placeholder="nama@email.com"
                             class="w-full pl-10 pr-4 py-3 rounded-xl border border-iggo-border bg-iggo-ivory text-sm focus:outline-none focus:border-iggo-maroon focus:ring-2 focus:ring-iggo-gold/30 transition">
                     </div>
                 </div>
 
                 <div>
-                    <label for="loginPassword" class="block text-xs font-semibold text-stone-700 mb-1.5">Password</label>
+                    <label for="loginPassword"
+                        class="block text-xs font-semibold text-stone-700 mb-1.5">Password</label>
                     <div class="relative">
-                        <i data-lucide="lock" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <i data-lucide="lock"
+                            class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="password" id="loginPassword" name="password" required placeholder="••••••••"
                             class="w-full pl-10 pr-11 py-3 rounded-xl border border-iggo-border bg-iggo-ivory text-sm focus:outline-none focus:border-iggo-maroon focus:ring-2 focus:ring-iggo-gold/30 transition">
                         <button type="button" onclick="togglePass('loginPassword', this)" aria-label="Toggle password"

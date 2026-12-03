@@ -8,14 +8,14 @@
   "theme_color": "#6B1414",
   "icons": [
     {
-      "src": "assets/logo-iggo.jpg",
+      "src": "assets/favicon-iggo.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png"
     },
     {
-      "src": "assets/logo-iggo.jpg",
+      "src": "assets/favicon-iggo.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }
