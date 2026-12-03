@@ -83,6 +83,57 @@ async function renderMemberTable() {
         totalCap: m.total_cap || 0
     }));
     displayMemberRows(allMembersCache);
+    renderAdminLoyaltyChart(allMembersCache);
+}
+
+let adminChartInstance = null;
+function renderAdminLoyaltyChart(members) {
+    const ctx = document.getElementById("adminLoyaltyChart");
+    if (!ctx || typeof Chart === "undefined") return;
+
+    let silver = 0, gold = 0, platinum = 0;
+    (members || []).forEach(m => {
+        const c = Number(m.totalCap || 0);
+        if (c >= 10) platinum++;
+        else if (c >= 5) gold++;
+        else silver++;
+    });
+
+    if (adminChartInstance) {
+        adminChartInstance.destroy();
+    }
+
+    adminChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: ["Silver (0-4 Cap)", "Gold (5-9 Cap)", "Platinum (10 Cap)"],
+            datasets: [{
+                label: "Jumlah Member",
+                data: [silver, gold, platinum],
+                backgroundColor: ["#78716C", "#D89624", "#6B1414"],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1, precision: 0 }
+                }
+            }
+        }
+    });
+}
+
+function printMemberFromTable(idMember) {
+    const input = document.getElementById("searchMemberInput");
+    if (input) input.value = idMember;
+    if (typeof searchAdminMember === "function") searchAdminMember();
+    const cetakSection = document.getElementById("cetakSection");
+    if (cetakSection) cetakSection.scrollIntoView({ behavior: "smooth" });
 }
 
 let memberCurrentPage = 1;
@@ -150,7 +201,10 @@ function displayMemberRows(list) {
                     return `<span class="bg-stone-100 text-stone-700 border border-stone-300 font-bold px-2.5 py-0.5 rounded-full text-[10px] uppercase">🥈 Silver (${c}/10)</span>`;
                 })()}
             </td>
-            <td class="py-3 px-3 text-right">
+            <td class="py-3 px-3 text-right whitespace-nowrap">
+                <button onclick="printMemberFromTable('${m.idMember}')" class="text-iggo-maroon hover:text-iggo-maroondark font-semibold text-[11px] px-2 py-1 rounded hover:bg-amber-50 transition">
+                    Cetak
+                </button>
                 <button onclick="deleteMember('${m.idMember}')" class="text-red-600 hover:text-red-800 font-semibold text-[11px] px-2 py-1 rounded hover:bg-red-50 transition">
                     Hapus
                 </button>
@@ -265,7 +319,11 @@ async function renderKasirList() {
                     <p class="font-bold text-stone-800">${k.nama}</p>
                     <p class="text-stone-500 font-mono text-[11px]">${k.email}</p>
                 </div>
-                <span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-[10px] uppercase">Kasir</span>
+                <div class="flex items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-[10px] uppercase">Kasir</span>
+                    <button type="button" onclick="openDeleteKasirModal('${k.email}', '${(k.nama || '').replace(/'/g, "\\'")}', '${k.email}')"
+                        class="text-red-600 hover:text-red-800 font-semibold text-[11px] px-2 py-1 rounded hover:bg-red-50 transition">Hapus</button>
+                </div>
             </div>
         `).join("");
         return;
@@ -288,9 +346,44 @@ async function renderKasirList() {
                 <p class="font-bold text-stone-800">${k.nama}</p>
                 <p class="text-stone-500 font-mono text-[11px]">${k.email}</p>
             </div>
-            <span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-[10px] uppercase">Kasir</span>
+            <div class="flex items-center gap-2">
+                <span class="bg-emerald-100 text-emerald-800 font-bold px-2.5 py-1 rounded-full text-[10px] uppercase">Kasir</span>
+                <button type="button" onclick="openDeleteKasirModal('${k.id}', '${(k.nama || '').replace(/'/g, "\\'")}', '${k.email}')"
+                    class="text-red-600 hover:text-red-800 font-semibold text-[11px] px-2 py-1 rounded hover:bg-red-50 transition">Hapus</button>
+            </div>
         </div>
     `).join("");
+}
+
+let pendingDeleteKasir = null;
+function openDeleteKasirModal(id, nama, email) {
+    pendingDeleteKasir = { id, nama, email };
+    const modal = document.getElementById("deleteKasirModal");
+    const desc = document.getElementById("deleteKasirModalDesc");
+    if (desc) desc.textContent = `Yakin ingin menghapus akun kasir "${nama}" (${email})?`;
+    const btn = document.getElementById("confirmDeleteKasirBtn");
+    if (btn) btn.onclick = confirmDeleteKasir;
+    if (modal) modal.classList.remove("hidden");
+}
+
+function closeDeleteKasirModal() {
+    pendingDeleteKasir = null;
+    const modal = document.getElementById("deleteKasirModal");
+    if (modal) modal.classList.add("hidden");
+}
+
+async function confirmDeleteKasir() {
+    if (!pendingDeleteKasir) return;
+    const { id, email } = pendingDeleteKasir;
+    if (window.supabaseClient) {
+        await window.supabaseClient.from("profiles").delete().eq("id", id);
+    } else if (typeof getLocalUsers === "function" && typeof saveLocalUsers === "function") {
+        const users = getLocalUsers().filter(u => (u.email || "").toLowerCase() !== (email || "").toLowerCase());
+        saveLocalUsers(users);
+    }
+    closeDeleteKasirModal();
+    await renderKasirList();
+    if (typeof showToast === "function") showToast("Akun kasir berhasil dihapus.", "success");
 }
 
 async function handleAddKasir(e) {

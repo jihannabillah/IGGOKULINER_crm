@@ -20,8 +20,41 @@ window.addEventListener("DOMContentLoaded", () => {
     checkPinAuth();
     startClock();
     loadTotalMembers();
+    loadTodayKasirStats();
     loadTransactionLog();
 });
+
+async function loadTodayKasirStats() {
+    const stampsEl = document.getElementById("kasirTodayStamps");
+    const rewardsEl = document.getElementById("kasirTodayRewards");
+    if (!stampsEl && !rewardsEl) return;
+
+    if (window.supabaseClient) {
+        try {
+            const todayStart = new Date();
+            todayStart.setHours(0, 0, 0, 0);
+            const { data, error } = await window.supabaseClient
+                .from("stamp_transactions")
+                .select("action, cap_after")
+                .gte("created_at", todayStart.toISOString());
+
+            if (!error && Array.isArray(data)) {
+                const stampCount = data.length;
+                const rewardCount = data.filter(r =>
+                    r.action === "claim_reward" || Number(r.cap_after) === 5 || Number(r.cap_after) === 10
+                ).length;
+                if (stampsEl) stampsEl.textContent = stampCount;
+                if (rewardsEl) rewardsEl.textContent = rewardCount;
+                return;
+            }
+        } catch (e) {}
+    }
+
+    if (stampsEl) stampsEl.textContent = transactionHistory.length;
+    if (rewardsEl) {
+        rewardsEl.textContent = transactionHistory.filter(t => t.reward && t.reward !== "-").length;
+    }
+}
 
 async function loadTotalMembers() {
     const el = document.getElementById("kasirTotalMemberCount");
@@ -335,6 +368,16 @@ async function kasirAddStamp() {
     }
 
     addTransactionToLog(currentKasirMember.idMember, currentKasirMember.nama, currentCapCount, rewardNotice);
+    if (window.supabaseClient) {
+        try {
+            await window.supabaseClient.from("stamp_transactions").insert([{
+                member_id: currentKasirMember.idMember,
+                action: rewardNotice !== "-" ? "claim_reward" : "add_stamp",
+                cap_after: currentCapCount
+            }]);
+        } catch (err) {}
+    }
+    loadTodayKasirStats();
 }
 
 async function kasirResetToSheet() {
@@ -424,7 +467,10 @@ function loadTransactionLog() {
 }
 
 function renderLogRowHtml({ time, id, nama, cap, reward }) {
-    const rewardCls = reward.includes("Free") ? "text-amber-700" : reward.includes("DISKON") ? "text-red-700 font-bold" : "text-stone-400";
+    const isReward = reward && reward !== "-";
+    const badgeHtml = isReward
+        ? `<span class="bg-amber-100 text-amber-800 border border-amber-300 font-bold px-2.5 py-0.5 rounded-full text-[11px]">🎁 Klaim Reward • ${reward}</span>`
+        : `<span class="bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-0.5 rounded-full text-[11px]">+1 Cap</span>`;
     return `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-50 border border-stone-100 rounded-xl px-3.5 py-2.5">
             <div class="flex items-center gap-2.5">
@@ -434,7 +480,7 @@ function renderLogRowHtml({ time, id, nama, cap, reward }) {
             </div>
             <div class="flex items-center gap-2.5">
                 <span class="bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded">${cap} / 10 Cap</span>
-                <span class="text-xs font-semibold ${rewardCls}">${reward}</span>
+                ${badgeHtml}
             </div>
         </div>
     `;

@@ -140,10 +140,32 @@
                         <span id="kasirTotalMemberCount" class="font-serif text-xl sm:text-2xl font-black text-white">⏳...</span>
                     </div>
                 </div>
-                <button onclick="loadTotalMembers()" class="text-xs bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-xl border border-white/20 transition font-semibold flex items-center gap-1.5">
+                <button onclick="loadTotalMembers(); loadTodayKasirStats();" class="text-xs bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-xl border border-white/20 transition font-semibold flex items-center gap-1.5">
                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                     <span>Refresh</span>
                 </button>
+            </div>
+
+            <!-- 2 KARTU RINGKASAN HARI INI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-xs border border-iggo-warmborder flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-stone-400 block">Stempel Diberikan Hari Ini</span>
+                        <span id="kasirTodayStamps" class="font-serif text-xl font-black text-emerald-700">0</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700">
+                        <i data-lucide="stamp" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-xs border border-iggo-warmborder flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-stone-400 block">Reward Diklaim Hari Ini</span>
+                        <span id="kasirTodayRewards" class="font-serif text-xl font-black text-amber-600">0</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+                        <i data-lucide="gift" class="w-5 h-5"></i>
+                    </div>
+                </div>
             </div>
 
             <!-- STEP 1: SEARCH MEMBER -->

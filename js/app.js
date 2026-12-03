@@ -116,7 +116,8 @@ function initApp() {
     const isPassRequested = searchParams.get("view") === "pass" || window.location.hash.includes("view=pass") || Boolean(queryId);
 
     if (queryId) {
-        document.getElementById("queryInput").value = queryId;
+        const qEl = document.getElementById("queryInput");
+        if (qEl) qEl.value = queryId;
         if (isPassRequested) {
             enterMemberPassMode();
         } else {
@@ -125,9 +126,58 @@ function initApp() {
         }
         searchMember();
     } else {
-        // Cek apakah ada kartu tersimpan di LocalStorage perangkat ini
-        checkLocalStorageCache();
+        autoLoadLoggedInMember();
     }
+}
+
+async function autoLoadLoggedInMember() {
+    const session = typeof getSession === "function" ? getSession() : null;
+    if (session && window.supabaseClient) {
+        const loading = document.getElementById("loadingIndicator");
+        if (loading) loading.classList.remove("hidden");
+        try {
+            const filters = [`user_id.eq.${session.id}`];
+            if (session.email) filters.push(`email.ilike.${session.email}`);
+
+            const { data } = await window.supabaseClient
+                .from("members")
+                .select("*")
+                .or(filters.join(","))
+                .limit(1)
+                .maybeSingle();
+
+            if (loading) loading.classList.add("hidden");
+
+            if (data) {
+                const member = {
+                    idMember: data.id,
+                    nama: data.nama,
+                    alamat: data.alamat || "-",
+                    hp: data.no_hp || "-",
+                    ig: data.instagram || "-",
+                    email: data.email || "-",
+                    tanggal: (data.created_at || "").split("T")[0] || "-",
+                    totalCap: data.total_cap || 0
+                };
+                renderCard(member);
+                const regSection = document.getElementById("daftar");
+                if (regSection) regSection.classList.add("hidden");
+                return;
+            }
+        } catch (err) {
+            if (loading) loading.classList.add("hidden");
+            console.warn("Gagal memuat data member otomatis:", err);
+        }
+
+        // Belum melengkapi profil VIP Member -> pre-fill nama & email dari akun login
+        const regNama = document.getElementById("regNama");
+        const regEmail = document.getElementById("regEmail");
+        if (regNama && !regNama.value && session.nama) regNama.value = session.nama;
+        if (regEmail && !regEmail.value && session.email) regEmail.value = session.email;
+        return;
+    }
+
+    checkLocalStorageCache();
 }
 
 // ==============================================================

@@ -331,3 +331,18 @@ html, body {
         text-align: center;
     }
 }
+
+/* ==============================================================
+   BROWSER AUTOFILL OVERRIDE (MENYATU DENGAN TEMA KREM/PUTIH)
+   ============================================================== */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #FAF5EE inset !important;
+    box-shadow: 0 0 0 1000px #FAF5EE inset !important;
+    -webkit-text-fill-color: #292524 !important;
+    transition: background-color 5000s ease-in-out 0s;
+}

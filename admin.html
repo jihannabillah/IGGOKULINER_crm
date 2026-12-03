@@ -175,9 +175,9 @@
                 <form id="addKasirForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <input type="text" id="kasirNamaInput" required placeholder="Nama Lengkap Kasir"
                         class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
-                    <input type="email" id="kasirEmailInput" required placeholder="Email Kasir"
+                    <input type="email" id="kasirEmailInput" required autocomplete="off" placeholder="Email Kasir"
                         class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
-                    <input type="password" id="kasirPassInput" required minlength="6" placeholder="Password (Min. 6 char)"
+                    <input type="password" id="kasirPassInput" required minlength="6" autocomplete="new-password" placeholder="Password (Min. 6 char)"
                         class="px-3.5 py-2.5 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-iggo-maroon">
                     <button type="submit"
                         class="bg-iggo-maroon hover:bg-iggo-maroondark text-white font-bold text-xs py-2.5 px-4 rounded-xl transition shadow-xs flex items-center justify-center gap-1.5">
@@ -188,6 +188,18 @@
 
                 <div id="kasirListContainer" class="divide-y divide-stone-100 text-xs"></div>
             </section>
+
+            <!-- MODAL KONFIRMASI HAPUS KASIR -->
+            <div id="deleteKasirModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+                <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-iggo-warmborder space-y-4">
+                    <h3 class="font-serif text-lg font-bold text-iggo-maroon">Hapus Akun Kasir?</h3>
+                    <p id="deleteKasirModalDesc" class="text-xs text-stone-600 leading-relaxed">Akun kasir ini akan dihapus dari daftar.</p>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeDeleteKasirModal()" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50 transition">Batal</button>
+                        <button type="button" id="confirmDeleteKasirBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Ya, Hapus</button>
+                    </div>
+                </div>
+            </div>
 
             <!-- DAFTAR LENGKAP MEMBER -->
             <section id="memberSection" class="no-print bg-white rounded-2xl p-6 shadow-xs border border-iggo-warmborder space-y-5">
@@ -415,39 +427,6 @@
         window.addEventListener("DOMContentLoaded", () => {
             renderAuthNavbar();
             if (typeof lucide !== "undefined") lucide.createIcons();
-
-            // Render Chart.js Distribusi Level Member
-            const ctx = document.getElementById("adminLoyaltyChart");
-            if (ctx && typeof Chart !== "undefined") {
-                let silver = 0, gold = 0, platinum = 0;
-                try {
-                    const members = JSON.parse(localStorage.getItem("iggo_members_db") || "[]");
-                    members.forEach(m => {
-                        const c = Number(m.totalCap || 0);
-                        if (c >= 10) platinum++;
-                        else if (c >= 5) gold++;
-                        else silver++;
-                    });
-                } catch (e) {}
-                new Chart(ctx, {
-                    type: "bar",
-                    data: {
-                        labels: ["Silver (0-4 Cap)", "Gold (5-9 Cap)", "Platinum (10 Cap)"],
-                        datasets: [{
-                            label: "Jumlah Member",
-                            data: [silver, gold, platinum],
-                            backgroundColor: ["#78716C", "#D89624", "#6B1414"],
-                            borderRadius: 8
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-                    }
-                });
-            }
         });
     </script>
     <script src="js/admin.js?v=1.0"></script>

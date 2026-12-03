@@ -469,29 +469,15 @@
                 </div>
             </div>
 
-            <!-- Search Bar & Demo Quick Picker (Disembunyikan Otomatis di Mode Kartu) -->
+            <!-- Header Portal Member (Tanpa Kotak Pencarian Bebas demi Privasi) -->
             <div id="portalSearchBox" class="no-print">
                 <div class="text-center mb-5 sm:mb-6">
                     <span
                         class="text-[9px] sm:text-[10px] tracking-[0.2em] font-bold text-iggo-gold uppercase bg-iggo-gold/10 px-3 py-1 rounded-full border border-iggo-gold/30">
                         VIP Member & Loyalty Lounge
                     </span>
-                    <h2 class="font-serif text-xl sm:text-3xl font-bold text-iggo-maroon mt-1.5">Cetak Kartu Member & Cek
-                        Loyalitas</h2>
-                    <p class="text-xs text-stone-500 mt-1">Masukkan ID Member (misal: IGK-001), No. HP, atau Email Anda
-                    </p>
-                </div>
-
-                <div class="max-w-xl mx-auto mb-6">
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="queryInput" placeholder="Contoh: IGK-001 atau 0821xxxx"
-                            class="w-full text-xs sm:text-sm px-4 py-3 sm:py-3.5 bg-iggo-cream/60 border border-iggo-warmborder rounded-xl focus:outline-none focus:border-iggo-maroon font-medium text-iggo-dark"
-                            onkeypress="if(event.key==='Enter') searchMember()">
-                        <button onclick="searchMember()" id="btnCariMember"
-                            class="w-full sm:w-auto bg-gradient-to-r from-iggo-maroon to-iggo-maroonlight hover:brightness-110 text-white px-6 py-3 sm:py-3.5 rounded-xl text-xs sm:text-sm font-bold transition shadow-md whitespace-nowrap flex items-center justify-center gap-1.5">
-                            <span>🔍</span> Cari Kartu
-                        </button>
-                    </div>
+                    <h2 class="font-serif text-xl sm:text-3xl font-bold text-iggo-maroon mt-1.5">Kartu Member Digital &amp; Progres Loyalitas</h2>
+                    <p class="text-xs text-stone-500 mt-1">Tunjukkan kartu digital atau QR Code Anda kepada kasir saat bertransaksi di IGGO Kuliner.</p>
                 </div>
             </div>
 
@@ -874,37 +860,39 @@
         </div>
     </section>
 
-    <!-- SECTION FAQ & TEORI CRM (HIDDEN IN PRINT & MEMBER PASS) -->
+    <!-- SECTION FAQ PELANGGAN IGGO KULINER (HIDDEN IN PRINT & MEMBER PASS) -->
     <section id="faq" class="landing-page-only no-print max-w-4xl mx-auto px-4 py-12">
         <div class="text-center mb-8">
-            <span class="text-[10px] font-bold text-iggo-gold tracking-widest uppercase">Edukasi Akademik CRM</span>
-            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-iggo-maroon mt-1">Frequently Asked Questions &
-                Studi Kasus CRM</h2>
-            <p class="text-xs text-stone-500 mt-1">Penjelasan integrasi teori CRM dengan sistem operasional restoran
-                IGGO Kuliner</p>
+            <span class="text-[10px] font-bold text-iggo-gold tracking-widest uppercase">Panduan Member VIP</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-iggo-maroon mt-1">Pertanyaan yang Sering Diajukan</h2>
+            <p class="text-xs text-stone-500 mt-1">Informasi seputar pengumpulan cap stempel dan penukaran hadiah di IGGO Kuliner</p>
         </div>
 
         <div class="space-y-3.5 text-xs sm:text-sm">
             <div class="bg-white p-5 rounded-2xl border border-iggo-warmborder shadow-sm">
                 <h4 class="font-bold text-iggo-maroon text-sm flex items-center gap-2">
-                    <span>📌</span> Mengapa Kartu Member dan Kartu Loyalitas dipisahkan?
+                    <span>⭐</span> Bagaimana cara mendapatkan cap stempel?
                 </h4>
                 <p class="text-stone-600 mt-2 leading-relaxed text-xs">
-                    Dalam arsitektur CRM modern, terdapat pemisahan antara <strong>Customer Identity (Kartu
-                        Member)</strong> sebagai bukti keanggotaan permanen yang siap cetak/simpan di dompet dengan
-                    <strong>Customer Gamification & Retention (Loyalty Stamp Card)</strong> sebagai alat dinamis untuk
-                    melacak frekuensi kunjungan dan klaim reward milestone.
+                    Setiap kali Anda makan di tempat (<em>dine-in</em>) atau melakukan transaksi di IGGO Kuliner, cukup tunjukkan Kartu Member Digital atau sebutkan ID Member Anda kepada kasir saat pembayaran untuk mendapatkan <strong>1 Cap Stempel</strong>.
                 </p>
             </div>
 
             <div class="bg-white p-5 rounded-2xl border border-iggo-warmborder shadow-sm">
                 <h4 class="font-bold text-iggo-maroon text-sm flex items-center gap-2">
-                    <span>🖨️</span> Bagaimana cara mencetak Kartu Member fisik?
+                    <span>🍹</span> Bagaimana cara klaim Es Teh Jumbo Gratis &amp; Diskon 50%?
                 </h4>
                 <p class="text-stone-600 mt-2 leading-relaxed text-xs">
-                    Cukup klik tombol <strong>"Cetak Kartu Member"</strong> di portal. Sistem secara otomatis menerapkan
-                    aturan cetak (*print media query*) sehingga hanya sisi depan dan belakang kartu yang tercetak secara
-                    presisi tanpa elemen website lainnya.
+                    Saat progres cap Anda mencapai <strong>Cap ke-5 (Level Gold)</strong>, Anda berhak mengklaim <strong>1 Es Teh Jumbo Gratis</strong>. Saat mencapai <strong>Cap ke-10 (Level Platinum)</strong>, Anda berhak mendapatkan <strong>Diskon 50% untuk Semua Menu</strong>. Cukup tunjukkan kartu Anda di kasir saat mencapai target cap tersebut.
+                </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-iggo-warmborder shadow-sm">
+                <h4 class="font-bold text-iggo-maroon text-sm flex items-center gap-2">
+                    <span>🖨️</span> Bisakah Kartu Member dicetak atau disimpan di HP?
+                </h4>
+                <p class="text-stone-600 mt-2 leading-relaxed text-xs">
+                    Bisa! Anda dapat menekan tombol <strong>Unduh Kartu (PNG)</strong> untuk menyimpan gambar kartu ke galeri HP, atau menekan <strong>Cetak Kartu (Print / PDF)</strong> untuk mencetak kartu fisik ukuran standar.
                 </p>
             </div>
         </div>
@@ -920,9 +908,8 @@
             </div>
             <p class="italic text-[11px] text-stone-600">“Iwan Goreng-Goreng — Cita Rasa Otentik Gurih Renyah Nusantara
                 Sejak 2005.”</p>
-            <p class="pt-2 text-[11px]">
-                Studi Kasus Praktikum CRM & Basis Data Terintegrasi • Dikembangkan untuk Presentasi & Operasional
-                Restoran
+            <p class="pt-2 text-[11px] text-stone-600">
+                📍 Jl. Kol. Abunjani No. 28, Sipin, Kota Jambi • 🕒 Buka Setiap Hari: Senin–Jumat 10.00–21.30 WIB | Sabtu–Minggu 10.00–22.00 WIB
             </p>
             <p class="text-[10px] text-stone-400">© 2005 - 2026 IGGO Kuliner. Hak Cipta Dilindungi.</p>
         </div>
