@@ -185,7 +185,7 @@ async function logoutUser() {
         } catch (e) {}
     }
     localStorage.removeItem(AUTH_CONFIG.SESSION_KEY);
-    window.location.href = "login.html";
+    window.location.href = "index.html";
 }
 
 // Role-Based Auth Guard

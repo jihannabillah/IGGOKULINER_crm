@@ -1,23 +1,429 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IGGO Kuliner — VIP Member & Loyalty CRM</title>
+    <title>IGGO Kuliner — Iwan Goreng-Goreng (Since 2005) • VIP Member &amp; Loyalty</title>
     <link rel="icon" href="assets/favicon-iggo.png" type="image/png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="description"
+        content="Rumah Makan IGGO Kuliner (Iwan Goreng-Goreng, Since 2005) Jambi — Spesialis Seafood & Masakan Nusantara. Daftar VIP Member gratis dan kumpulkan 10 stempel untuk Es Teh Jumbo Gratis & Diskon 50%!">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap"
+        rel="stylesheet">
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        iggo: {
+                            maroon: '#6B1414',
+                            maroondark: '#4A0C0C',
+                            maroonlight: '#8B1E1E',
+                            gold: '#D89624',
+                            goldlight: '#F5BE58',
+                            amber: '#EA580C',
+                            cream: '#FDF9F3',
+                            creambg: '#FAF2E4',
+                            warmborder: '#E8D5BE',
+                            dark: '#1E1614',
+                            charcoal: '#2D2321'
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'luxury': '0 20px 40px -15px rgba(107, 20, 20, 0.25)',
+                        'card-gold': '0 15px 35px -10px rgba(216, 150, 36, 0.35)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="css/style.css?v=3.0">
+</head>
+
+<body class="bg-iggo-cream text-iggo-dark font-sans antialiased selection:bg-iggo-maroon selection:text-white">
+
+    <!-- TOP PROMO ANNOUNCEMENT BAR -->
+    <div
+        class="bg-iggo-maroondark text-white text-[11px] sm:text-xs py-2 px-4 text-center tracking-wide font-medium border-b border-iggo-gold/20">
+        <span class="inline-flex items-center gap-1.5 flex-wrap justify-center">
+            <span
+                class="bg-iggo-gold text-iggo-dark font-bold text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider">VIP
+                Member Pass</span>
+            <span>Daftar Gratis! Dapatkan Kartu Member Digital &amp; Kumpulkan 10 Stempel untuk Diskon 50% All Menu! 🍤🔥</span>
+        </span>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <nav class="sticky top-0 z-50 bg-[#FDF9F3]/95 backdrop-blur-md border-b border-iggo-warmborder shadow-sm">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+            <!-- Brand Logo & Title -->
+            <a href="index.html" class="flex items-center gap-2 sm:gap-3 group flex-shrink-0">
+                <img src="assets/logo-iggo.jpg" alt="Logo IGGO Kuliner"
+                    class="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-iggo-gold shadow-sm group-hover:scale-105 transition-transform">
+                <div>
+                    <span
+                        class="font-cinzel font-extrabold text-sm sm:text-xl text-iggo-maroon tracking-wider block leading-none">
+                        IGGO KULINER
+                    </span>
+                    <span
+                        class="text-[8px] sm:text-[11px] font-semibold text-iggo-gold block tracking-widest uppercase mt-0.5">
+                        Since 2005
+                    </span>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <div class="flex items-center gap-2 sm:gap-3 text-xs font-semibold flex-shrink-0">
+                <a href="#menu" class="text-iggo-charcoal hover:text-iggo-maroon hidden lg:inline-block transition">Menu</a>
+                <a href="#keuntungan" class="text-iggo-charcoal hover:text-iggo-maroon hidden md:inline-block transition">Program 10 Cap</a>
+                <a href="#faq" class="text-iggo-charcoal hover:text-iggo-maroon hidden md:inline-block transition">FAQ</a>
+
+                <div id="landingNavActions" class="flex items-center gap-1.5 sm:gap-2">
+                    <a href="login.html"
+                        class="text-iggo-maroon border border-iggo-maroon/30 hover:bg-iggo-maroon hover:text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-full transition text-[11px] sm:text-xs font-bold">
+                        Masuk
+                    </a>
+                    <a href="register.html"
+                        class="bg-gradient-to-r from-iggo-maroon to-iggo-maroonlight hover:brightness-110 text-white px-3 sm:px-4 py-1.5 sm:py-2 rounded-full transition shadow-xs text-[11px] sm:text-xs font-bold">
+                        Daftar Gratis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header
+        class="relative overflow-hidden pt-10 pb-14 sm:py-16 bg-gradient-to-b from-iggo-creambg via-iggo-cream to-white border-b border-iggo-warmborder">
+        <div class="max-w-5xl mx-auto px-4 text-center relative z-10">
+            <div
+                class="inline-flex items-center gap-2 bg-white/90 border border-amber-300 px-4 py-1.5 rounded-full shadow-xs mb-5">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+                <span class="text-[11px] font-extrabold text-iggo-maroon tracking-wider uppercase flex items-center gap-1.5">
+                    <span>🍤</span> Spesialis Seafood &amp; Iwan Goreng-Goreng • Sejak 2005 <span>🦀</span>
+                </span>
+            </div>
+
+            <h1 class="font-serif text-2xl sm:text-5xl md:text-6xl font-extrabold text-iggo-maroon leading-tight">
+                Sensasi Renyah Gurih Nusantara,<br>
+                <span
+                    class="text-transparent bg-clip-text bg-gradient-to-r from-iggo-maroon via-iggo-amber to-iggo-gold">
+                    Penuh Cerita di Setiap Suapan.
+                </span>
+            </h1>
+
+            <p class="text-xs sm:text-base text-stone-600 mt-3 sm:mt-5 max-w-2xl mx-auto leading-relaxed font-normal">
+                Selamat datang di Rumah Makan <strong>IGGO Kuliner (Iwan Goreng-Goreng)</strong> — Spesialis Olahan Seafood &amp; Aneka Masakan Renyah Nusantara di Kota Jambi. Bergabung menjadi <strong>Member VIP Gratis</strong> dan kumpulkan <strong>10 Stempel Loyalitas Kunjungan</strong> untuk menikmati traktiran istimewa!
+            </p>
+
+            <div id="landingHeroCta" class="mt-6 sm:mt-8 flex flex-col sm:flex-row justify-center gap-2.5 sm:gap-3.5 max-w-md mx-auto">
+                <a href="register.html"
+                    class="w-full sm:w-auto bg-gradient-to-r from-iggo-maroon to-iggo-maroonlight hover:brightness-110 text-white text-xs sm:text-sm font-bold px-6 py-3 sm:py-3.5 rounded-xl shadow-luxury transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <span>✨</span> Daftar VIP Member (Gratis)
+                </a>
+                <a href="login.html"
+                    class="w-full sm:w-auto bg-white border-2 border-iggo-gold text-iggo-maroon hover:bg-iggo-creambg text-xs sm:text-sm font-bold px-6 py-3 sm:py-3.5 rounded-xl shadow-sm transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                    <span>🔑</span> Sudah Punya Akun? Masuk
+                </a>
+            </div>
+
+            <!-- Quick CRM Highlights -->
+            <div class="mt-8 sm:mt-10 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 max-w-3xl mx-auto text-left">
+                <div
+                    class="bg-white/90 border border-iggo-warmborder p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-sm flex items-center gap-2 sm:gap-3">
+                    <span class="text-xl sm:text-2xl">💳</span>
+                    <div>
+                        <span class="block text-[10px] sm:text-[11px] font-bold text-iggo-maroon">Kartu VIP</span>
+                        <span class="block text-[9px] sm:text-[10px] text-stone-500">Digital &amp; Siap Cetak</span>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/90 border border-iggo-warmborder p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-sm flex items-center gap-2 sm:gap-3">
+                    <span class="text-xl sm:text-2xl">🎫</span>
+                    <div>
+                        <span class="block text-[10px] sm:text-[11px] font-bold text-iggo-maroon">Loyalty Card</span>
+                        <span class="block text-[9px] sm:text-[10px] text-stone-500">10 Stempel QR</span>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/90 border border-iggo-warmborder p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-sm flex items-center gap-2 sm:gap-3">
+                    <span class="text-xl sm:text-2xl">🍹</span>
+                    <div>
+                        <span class="block text-[10px] sm:text-[11px] font-bold text-iggo-maroon">Cap ke-5 Free</span>
+                        <span class="block text-[9px] sm:text-[10px] text-stone-500">Es Teh Jumbo</span>
+                    </div>
+                </div>
+                <div
+                    class="bg-white/90 border border-iggo-warmborder p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl shadow-sm flex items-center gap-2 sm:gap-3">
+                    <span class="text-xl sm:text-2xl">👑</span>
+                    <div>
+                        <span class="block text-[10px] sm:text-[11px] font-bold text-iggo-maroon">Cap ke-10</span>
+                        <span class="block text-[9px] sm:text-[10px] text-stone-500">Diskon 50%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- SECTION MENU SPESIAL -->
+    <section id="menu" class="max-w-5xl mx-auto px-4 py-12 sm:py-14">
+        <div class="text-center mb-8">
+            <span
+                class="text-[10px] font-bold text-iggo-gold tracking-[0.25em] uppercase bg-iggo-gold/10 px-3 py-1 rounded-full border border-iggo-gold/30">
+                Signature Dishes
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-iggo-maroon mt-2">Pilihan Menu Khas Iwan
+                Goreng-Goreng</h2>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1 max-w-md mx-auto">Setiap transaksi di kasir berhak
+                mendapatkan 1 stempel resmi pada Kartu Loyalitas Anda!</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+            <div class="bg-white rounded-2xl border border-iggo-warmborder p-4 shadow-sm hover:shadow-md transition">
+                <div class="h-36 rounded-xl overflow-hidden mb-3 border border-orange-200/50 bg-amber-50">
+                    <img src="assets/menu-udang.jpg" alt="Udang Goreng Tepung Crispy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-[9px] font-bold text-iggo-gold uppercase tracking-wider">Best Seller Sejak 2005</span>
+                        <h3 class="font-bold text-sm text-iggo-maroon">Udang Goreng Tepung Crispy</h3>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-iggo-amber bg-orange-50 px-2 py-0.5 rounded-md">1 Cap</span>
+                </div>
+                <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+                    Udang segar pilihan berbalut racikan tepung renyah gurih khas IGGO, disajikan dengan saus cocolan spesial.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-iggo-warmborder p-4 shadow-sm hover:shadow-md transition">
+                <div class="h-36 rounded-xl overflow-hidden mb-3 border border-yellow-200/50 bg-amber-50">
+                    <img src="assets/menu-ayam.jpg" alt="Ayam Goreng Kalasan Rempah" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-[9px] font-bold text-iggo-gold uppercase tracking-wider">Favorit Keluarga</span>
+                        <h3 class="font-bold text-sm text-iggo-maroon">Ayam Goreng Kalasan Rempah</h3>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-iggo-amber bg-orange-50 px-2 py-0.5 rounded-md">1 Cap</span>
+                </div>
+                <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+                    Ungkepan rempah tradisional meresap hingga ke tulang dengan tekstur luar garing dan daging super lembut.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-iggo-warmborder p-4 shadow-sm hover:shadow-md transition">
+                <div class="h-36 rounded-xl overflow-hidden mb-3 border border-amber-200/50 bg-amber-50">
+                    <img src="https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?auto=format&fit=crop&w=800&q=80" alt="Lele Terbang Renyah Gurih" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-[9px] font-bold text-iggo-gold uppercase tracking-wider">Paling Renyah</span>
+                        <h3 class="font-bold text-sm text-iggo-maroon">Lele Terbang Renyah Gurih</h3>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-iggo-amber bg-orange-50 px-2 py-0.5 rounded-md">1 Cap</span>
+                </div>
+                <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+                    Ikan lele segar dibelah terbang dengan kerenyahan maksimal sampai ke ekor dan kepala, nikmat disantap hangat.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-iggo-warmborder p-4 shadow-sm hover:shadow-md transition">
+                <div class="h-36 rounded-xl overflow-hidden mb-3 border border-amber-200/50 bg-amber-50">
+                    <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80" alt="Nasi Goreng Seafood IGGO" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-[9px] font-bold text-iggo-gold uppercase tracking-wider">Wok Hei Spesial</span>
+                        <h3 class="font-bold text-sm text-iggo-maroon">Nasi Goreng Seafood IGGO</h3>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-iggo-amber bg-orange-50 px-2 py-0.5 rounded-md">1 Cap</span>
+                </div>
+                <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+                    Dimasak dengan api besar menghasilkan aroma asap harum, disajikan dengan limpahan udang dan telur orak-arik.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-iggo-warmborder p-4 shadow-sm hover:shadow-md transition">
+                <div class="h-36 rounded-xl overflow-hidden mb-3 border border-red-200/50 bg-orange-50">
+                    <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=800&q=80" alt="Cumi Goreng Saus Mentega" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-[9px] font-bold text-iggo-gold uppercase tracking-wider">Gurih Manis</span>
+                        <h3 class="font-bold text-sm text-iggo-maroon">Cumi Goreng Saus Mentega</h3>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-iggo-amber bg-orange-50 px-2 py-0.5 rounded-md">1 Cap</span>
+                </div>
+                <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+                    Kombinasi harum mentega berkualitas dengan gurihnya cumi segar berbalut bawang bombay karamelisasi.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-iggo-warmborder p-4 shadow-sm hover:shadow-md transition">
+                <div class="h-36 rounded-xl overflow-hidden mb-3 border border-red-200/50 bg-red-50">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80" alt="Aneka Sambal Ulek Dadak" class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                </div>
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-[9px] font-bold text-iggo-gold uppercase tracking-wider">Pelengkap Wajib</span>
+                        <h3 class="font-bold text-sm text-iggo-maroon">Aneka Sambal Ulek Dadak</h3>
+                    </div>
+                    <span class="text-[11px] font-extrabold text-green-600 bg-green-50 px-2 py-0.5 rounded-md">Free Refill</span>
+                </div>
+                <p class="text-[11px] text-stone-500 mt-1.5 leading-relaxed">
+                    Pilihan sambal terasi matang, sambal bawang pedas nampol, dan sambal tomat segar diulek seketika saat dipesan.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION CARA KERJA PROGRAM LOYALITAS 10 CAP -->
+    <section id="keuntungan" class="max-w-5xl mx-auto px-4 py-10">
+        <div class="bg-gradient-to-br from-[#2D0808] via-iggo-maroon to-[#1A0303] text-white rounded-3xl p-6 sm:p-10 shadow-luxury border border-iggo-gold/40 space-y-8">
+            <div class="text-center max-w-xl mx-auto">
+                <span class="text-[10px] font-bold text-iggo-goldlight tracking-[0.25em] uppercase bg-white/10 px-3 py-1 rounded-full border border-iggo-gold/30">
+                    Program Loyalitas VIP
+                </span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-2.5">3 Langkah Mudah Kumpulkan Cap &amp; Hadiah</h2>
+                <p class="text-xs sm:text-sm text-stone-300 mt-1.5">Tanpa ribet bawa kartu fisik — cukup simpan di HP dan tunjukkan QR Code ke kasir!</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-5 space-y-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-iggo-gold text-iggo-dark font-extrabold text-sm">1</span>
+                    <h3 class="font-bold text-sm sm:text-base text-yellow-200">Daftar Akun Gratis</h3>
+                    <p class="text-xs text-stone-200 leading-relaxed">Buat akun pelanggan dalam hitungan detik dan lengkapi data diri untuk langsung menerbitkan Kartu Member VIP resmi.</p>
+                </div>
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-5 space-y-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-iggo-gold text-iggo-dark font-extrabold text-sm">2</span>
+                    <h3 class="font-bold text-sm sm:text-base text-yellow-200">Scan QR di Kasir</h3>
+                    <p class="text-xs text-stone-200 leading-relaxed">Tunjukkan QR Code Kartu Member Anda setiap kali transaksi makan di tempat untuk mendapatkan <strong>+1 Cap Stempel</strong>.</p>
+                </div>
+                <div class="bg-white/10 border border-white/15 rounded-2xl p-5 space-y-2">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-iggo-gold text-iggo-dark font-extrabold text-sm">3</span>
+                    <h3 class="font-bold text-sm sm:text-base text-yellow-200">Klaim Hadiah Spesial</h3>
+                    <p class="text-xs text-stone-200 leading-relaxed">Cap ke-5 langsung dapat <strong>Es Teh Jumbo Gratis</strong>, dan Cap ke-10 berhak klaim <strong>Diskon 50% Semua Menu</strong>!</p>
+                </div>
+            </div>
+
+            <div class="text-center pt-1">
+                <a href="register.html"
+                    class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-105 text-iggo-dark font-extrabold text-xs sm:text-sm px-7 py-3.5 rounded-xl shadow-card-gold transition transform hover:-translate-y-0.5">
+                    <span>🎉</span> Gabung Member VIP Sekarang — Gratis!
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION FAQ PELANGGAN -->
+    <section id="faq" class="max-w-4xl mx-auto px-4 py-12">
+        <div class="text-center mb-8">
+            <span class="text-[10px] font-bold text-iggo-gold tracking-widest uppercase">Panduan Member VIP</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-iggo-maroon mt-1">Pertanyaan yang Sering Diajukan</h2>
+            <p class="text-xs text-stone-500 mt-1">Informasi seputar pengumpulan cap stempel dan penukaran hadiah di IGGO Kuliner</p>
+        </div>
+
+        <div class="space-y-3.5 text-xs sm:text-sm">
+            <div class="bg-white p-5 rounded-2xl border border-iggo-warmborder shadow-sm">
+                <h4 class="font-bold text-iggo-maroon text-sm flex items-center gap-2">
+                    <span>⭐</span> Bagaimana cara mendapatkan cap stempel?
+                </h4>
+                <p class="text-stone-600 mt-2 leading-relaxed text-xs">
+                    Setiap kali Anda makan di tempat (<em>dine-in</em>) atau melakukan transaksi di IGGO Kuliner, cukup tunjukkan Kartu Member Digital atau QR Code Anda kepada kasir saat pembayaran untuk mendapatkan <strong>1 Cap Stempel</strong>.
+                </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-iggo-warmborder shadow-sm">
+                <h4 class="font-bold text-iggo-maroon text-sm flex items-center gap-2">
+                    <span>🍹</span> Bagaimana cara klaim Es Teh Jumbo Gratis &amp; Diskon 50%?
+                </h4>
+                <p class="text-stone-600 mt-2 leading-relaxed text-xs">
+                    Saat progres cap Anda mencapai <strong>Cap ke-5 (Level Gold)</strong>, Anda berhak mengklaim <strong>1 Es Teh Jumbo Gratis</strong>. Saat mencapai <strong>Cap ke-10 (Level Platinum)</strong>, Anda berhak mendapatkan <strong>Diskon 50% untuk Semua Menu</strong>. Cukup tunjukkan kartu Anda di kasir saat mencapai target cap tersebut.
+                </p>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-iggo-warmborder shadow-sm">
+                <h4 class="font-bold text-iggo-maroon text-sm flex items-center gap-2">
+                    <span>🖨️</span> Bisakah Kartu Member dicetak atau disimpan di HP?
+                </h4>
+                <p class="text-stone-600 mt-2 leading-relaxed text-xs">
+                    Bisa! Setelah login ke portal pelanggan, Anda dapat menekan tombol <strong>Unduh Kartu (PNG)</strong> untuk menyimpan gambar kartu ke galeri HP, atau menekan <strong>Cetak Kartu (Print / PDF)</strong> untuk mencetak kartu fisik ukuran standar.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER RESMI -->
+    <footer class="border-t border-iggo-warmborder bg-white py-10 text-center text-xs text-stone-500">
+        <div class="max-w-xl mx-auto px-4 space-y-3">
+            <div class="flex items-center justify-center gap-2.5">
+                <img src="assets/logo-iggo.jpg" alt="Logo" class="w-8 h-8 rounded-full border border-iggo-gold">
+                <span class="font-cinzel font-extrabold text-base text-iggo-maroon">IGGO KULINER</span>
+            </div>
+            <p class="italic text-[11px] text-stone-600">“Iwan Goreng-Goreng — Cita Rasa Otentik Gurih Renyah Nusantara Sejak 2005.”</p>
+            <p class="pt-2 text-[11px] text-stone-600">
+                📍 Jl. Kol. Abunjani No. 28, Sipin, Kota Jambi • 🕒 Buka Setiap Hari: Senin–Jumat 10.00–21.30 WIB | Sabtu–Minggu 10.00–22.00 WIB
+            </p>
+            <div class="pt-1">
+                <a href="https://wa.me/6282179717946?text=Halo%20IGGO%20Kuliner,%20saya%20ingin%20bertanya%20tentang%20Member%20VIP" target="_blank"
+                    class="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-bold text-[11px]">
+                    <span>💬</span> Hubungi WhatsApp IGGO Kuliner (0821-7971-7946)
+                </a>
+            </div>
+            <p class="text-[10px] text-stone-400">© 2005 - 2026 IGGO Kuliner. Hak Cipta Dilindungi.</p>
+        </div>
+    </footer>
+
+    <!-- SMART SESSION DETECTION (Tampilkan tombol "Buka Portal Saya" jika user sudah login) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/supabase-config.js"></script>
     <script src="js/auth.js"></script>
     <script>
-        const session = getSession();
-        if (session && session.role && AUTH_CONFIG.ROLE_HOME[session.role]) {
-            window.location.replace(AUTH_CONFIG.ROLE_HOME[session.role]);
-        } else {
-            window.location.replace("login.html");
-        }
+        window.addEventListener("DOMContentLoaded", () => {
+            const session = typeof getSession === "function" ? getSession() : null;
+            if (session && session.role && AUTH_CONFIG.ROLE_HOME[session.role]) {
+                const portalUrl = AUTH_CONFIG.ROLE_HOME[session.role];
+                const roleLabel = session.role === "admin" ? "Portal Admin" : session.role === "kasir" ? "Terminal Kasir" : "Kartu Member Saya";
+
+                const navActions = document.getElementById("landingNavActions");
+                if (navActions) {
+                    navActions.innerHTML = `
+                        <a href="${portalUrl}"
+                            class="bg-gradient-to-r from-iggo-maroon to-iggo-maroonlight hover:brightness-110 text-white px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full transition shadow-xs text-[11px] sm:text-xs font-bold flex items-center gap-1.5">
+                            <span>💳</span> <span>${roleLabel}</span>
+                        </a>
+                    `;
+                }
+
+                const heroCta = document.getElementById("landingHeroCta");
+                if (heroCta) {
+                    heroCta.innerHTML = `
+                        <a href="${portalUrl}"
+                            class="w-full sm:w-auto bg-gradient-to-r from-iggo-maroon to-iggo-maroonlight hover:brightness-110 text-white text-xs sm:text-sm font-bold px-7 py-3.5 rounded-xl shadow-luxury transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                            <span>💳</span> Buka ${roleLabel} (${session.nama || "Akun Saya"})
+                        </a>
+                    `;
+                }
+            }
+        });
     </script>
-</head>
-<body style="background:#1E0505;color:#F5BE58;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
-    <p>Mengarahkan ke halaman login...</p>
 </body>
+
 </html>
