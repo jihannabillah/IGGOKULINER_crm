@@ -422,7 +422,7 @@
                 </form>
 
                 <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"
-                    onload="onIframeFormResponse()"></iframe>
+                    onload="if(typeof onIframeFormResponse==='function') onIframeFormResponse()"></iframe>
             </div>
 
             <!-- GOOGLE FORM EMBED / LINK ALTERNATIF -->
@@ -924,7 +924,7 @@
         requireAuth(["pelanggan"]);
         window.addEventListener("DOMContentLoaded", () => renderAuthNavbar());
     </script>
-    <script src="js/app.js?v=2.8" defer></script>
+    <script src="js/app.js?v=2.9"></script>
 </body>
 
 </html>
