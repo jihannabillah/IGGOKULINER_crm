@@ -85,18 +85,56 @@ async function renderMemberTable() {
     displayMemberRows(allMembersCache);
 }
 
+let memberCurrentPage = 1;
+let memberPageSize = 10;
+let currentFilteredMembers = [];
+
+function changeMemberPageSize() {
+    const sel = document.getElementById("memberPageSize");
+    memberPageSize = sel ? parseInt(sel.value, 10) || 10 : 10;
+    memberCurrentPage = 1;
+    displayMemberRows(currentFilteredMembers);
+}
+
+function changeMemberPage(delta) {
+    const totalPages = Math.max(1, Math.ceil(currentFilteredMembers.length / memberPageSize));
+    memberCurrentPage = Math.min(totalPages, Math.max(1, memberCurrentPage + delta));
+    displayMemberRows(currentFilteredMembers);
+}
+
 function displayMemberRows(list) {
+    currentFilteredMembers = Array.isArray(list) ? list : [];
     const tbody = document.getElementById("memberTableBody");
+    const pageInfo = document.getElementById("memberPageInfo");
+    const pageNum = document.getElementById("memberPageNum");
+    const prevBtn = document.getElementById("memberPrevBtn");
+    const nextBtn = document.getElementById("memberNextBtn");
     if (!tbody) return;
 
-    if (!list || list.length === 0) {
+    const total = currentFilteredMembers.length;
+    if (total === 0) {
         tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-stone-400">Belum ada Member VIP terdaftar. Pelanggan harus mengisi formulir pendaftaran Member VIP terlebih dahulu.</td></tr>`;
+        if (pageInfo) pageInfo.textContent = "Menampilkan 0 member";
+        if (pageNum) pageNum.textContent = "1 / 1";
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
         return;
     }
 
-    tbody.innerHTML = list.map((m, idx) => `
+    const totalPages = Math.max(1, Math.ceil(total / memberPageSize));
+    if (memberCurrentPage > totalPages) memberCurrentPage = totalPages;
+    const startIdx = (memberCurrentPage - 1) * memberPageSize;
+    const endIdx = Math.min(startIdx + memberPageSize, total);
+    const pageItems = currentFilteredMembers.slice(startIdx, endIdx);
+
+    if (pageInfo) pageInfo.textContent = `Menampilkan ${startIdx + 1}-${endIdx} dari ${total} member`;
+    if (pageNum) pageNum.textContent = `${memberCurrentPage} / ${totalPages}`;
+    if (prevBtn) prevBtn.disabled = memberCurrentPage <= 1;
+    if (nextBtn) nextBtn.disabled = memberCurrentPage >= totalPages;
+
+    tbody.innerHTML = pageItems.map((m, idx) => `
         <tr class="hover:bg-amber-50/40 transition">
-            <td class="py-3 px-3 font-mono text-stone-500">${idx + 1}</td>
+            <td class="py-3 px-3 font-mono text-stone-500">${startIdx + idx + 1}</td>
             <td class="py-3 px-3 font-mono font-bold text-iggo-maroon">${m.idMember || "-"}</td>
             <td class="py-3 px-3 font-bold text-stone-800 capitalize">${m.nama || "-"}</td>
             <td class="py-3 px-3 font-mono text-stone-600">${m.hp || "-"}</td>
@@ -175,6 +213,7 @@ function exportMembersCSV() {
 }
 
 function filterMemberTable() {
+    memberCurrentPage = 1;
     const q = (document.getElementById("memberSearchFilter")?.value || "").trim().toLowerCase();
     if (!q) {
         displayMemberRows(allMembersCache);
