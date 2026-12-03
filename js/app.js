@@ -88,9 +88,11 @@ function setElSrc(id, src) {
 // ==============================================================
 // 2. INITIALIZATION & URL ROUTING
 // ==============================================================
-window.addEventListener("DOMContentLoaded", () => {
+if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", initApp);
+} else {
     initApp();
-});
+}
 
 function initApp() {
     updateDisplayServerIp();
