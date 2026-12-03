@@ -213,6 +213,8 @@ async function autoLoadLoggedInMember() {
                     renderCard(member);
                     const regSection = document.getElementById("daftar");
                     if (regSection) regSection.classList.add("hidden");
+                    const heroDaftar = document.getElementById("heroDaftarBtn");
+                    if (heroDaftar) heroDaftar.classList.add("hidden");
                     return;
                 }
             } catch (err) {
