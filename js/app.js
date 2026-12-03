@@ -186,6 +186,17 @@ async function autoLoadLoggedInMember() {
                     }
                 }
 
+                if (!data && authNama) {
+                    const resByNama = await window.supabaseClient
+                        .from("members")
+                        .select("*")
+                        .ilike("nama", authNama.trim())
+                        .limit(1)
+                        .maybeSingle();
+                    if (resByNama && resByNama.error) console.warn("Supabase members by nama error:", resByNama.error);
+                    if (resByNama && resByNama.data) data = resByNama.data;
+                }
+
                 if (loading) loading.classList.add("hidden");
 
                 if (data) {
@@ -205,6 +216,17 @@ async function autoLoadLoggedInMember() {
                     return;
                 }
             } catch (err) {
+                if (!data && authNama) {
+                    const resByNama = await window.supabaseClient
+                        .from("members")
+                        .select("*")
+                        .ilike("nama", authNama.trim())
+                        .limit(1)
+                        .maybeSingle();
+                    if (resByNama && resByNama.error) console.warn("Supabase members by nama error:", resByNama.error);
+                    if (resByNama && resByNama.data) data = resByNama.data;
+                }
+
                 if (loading) loading.classList.add("hidden");
                 console.warn("Gagal memuat data member otomatis:", err);
             }
