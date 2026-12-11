@@ -231,3 +231,63 @@ function renderAuthNavbar(containerId = "authNavbarSlot") {
         </div>
     `;
 }
+
+// ==============================================================
+// LUPA PASSWORD & ATUR ULANG PASSWORD (SUPABASE AUTH)
+// ==============================================================
+async function requestPasswordReset(email) {
+    const cleanEmail = (email || "").trim().toLowerCase();
+    if (!cleanEmail) {
+        return { success: false, message: "Harap masukkan alamat email Anda." };
+    }
+
+    if (!window.supabaseClient) {
+        return { success: false, message: "Layanan reset password memerlukan koneksi server Supabase." };
+    }
+
+    try {
+        const isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+        const redirectTo = window.location.origin + (isLocal ? "/reset-password.html" : "/reset-password");
+        const { error } = await window.supabaseClient.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
+
+        if (error) {
+            const msg = (error.message || "").toLowerCase();
+            if (msg.includes("rate limit")) {
+                return { success: false, message: "Permintaan terlalu sering. Silakan tunggu beberapa menit lalu coba lagi." };
+            }
+            return { success: false, message: error.message || "Gagal mengirim tautan reset password." };
+        }
+
+        return {
+            success: true,
+            message: "Tautan atur ulang password telah dikirim ke email Anda. Silakan cek Kotak Masuk atau folder Spam."
+        };
+    } catch (err) {
+        return { success: false, message: "Terjadi kesalahan koneksi. Silakan coba lagi." };
+    }
+}
+
+async function updateUserPassword(newPassword) {
+    const cleanPass = (newPassword || "").trim();
+    if (cleanPass.length < 6) {
+        return { success: false, message: "Password baru minimal 6 karakter." };
+    }
+
+    if (!window.supabaseClient) {
+        return { success: false, message: "Koneksi server Supabase tidak tersedia." };
+    }
+
+    try {
+        const { error } = await window.supabaseClient.auth.updateUser({ password: cleanPass });
+        if (error) {
+            return { success: false, message: error.message || "Gagal memperbarui password." };
+        }
+        try {
+            await window.supabaseClient.auth.signOut();
+        } catch (e) {}
+        localStorage.removeItem(AUTH_CONFIG.SESSION_KEY);
+        return { success: true, message: "Password berhasil diperbarui! Silakan masuk dengan password baru Anda." };
+    } catch (err) {
+        return { success: false, message: "Terjadi kesalahan saat menyimpan password baru." };
+    }
+}
